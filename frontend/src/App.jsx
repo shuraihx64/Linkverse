@@ -14,7 +14,6 @@ const App = memo(() => {
   //   navigate("auth/login");
   //   return null;
   // }
-  // return <HomePage />;
 
   const { authDispatch } = useContext(AuthContext);
   const { setPostsToShow, setUserPosts, userInfo, setUserInfo } = useContext(UserContext);
