@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: black --default;
+  root: ":root";
+}
+
+@plugin "daisyui/theme" {
+  name: "black";
+  default: true;
+  --color-primary: white;
+}
+
+@utility btn {
+  @apply rounded-full text-black bg-white;
+}
+
+@utility input {
+  @apply bg-black outline-none;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/fonts/Poppins-Regular.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+}
+
+* {
+  font-family: "Poppins";
+  user-select: none;
+}
+
+@media screen and (max-width: 768px) {
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for Firefox, IE and Edge */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 30px transparent inset !important;
+  -webkit-text-fill-color: white;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: white;
+}

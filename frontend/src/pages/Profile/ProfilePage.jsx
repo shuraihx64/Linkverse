@@ -1,0 +1,180 @@
+import { memo, useContext, useState, useRef, useEffect, useCallback } from "react";
+import Navbar from "../../components/common/Navbar.jsx";
+import { BiSolidMessageSquareEdit } from "react-icons/bi";
+import { MdEdit } from "react-icons/md";
+import { UserContext } from "../../contexts/UserContext.jsx";
+import Post from "../../components/common/Post.jsx";
+import backendUrl from "../../utils/backendUrl.js";
+import { AuthContext } from "../../contexts/authContext.jsx";
+import { useQuery } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import { CreatePost } from "../../components/CreatePost.jsx";
+
+const ProfilePage = () => {
+  const [coverImg, setCoverImg] = useState("/cover3.jpg");
+  const [profileImg, setProfileImg] = useState("/avatars/boy1.png" ?? "/avatar-placeholder.png");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const { tab, setTab, userPosts, setUserPosts, userInfo, setUserInfo, isOnline } = useContext(UserContext);
+  const formRef = useRef();
+
+  useEffect(() => {
+    const formStyles = formRef.current?.style;
+    if (formStyles) {
+      if (isModalOpen) {
+        formStyles.transform = "scale(1)";
+        formStyles.opacity = 1;
+      } else {
+        formStyles.transform = "scale(0)";
+      }
+    }
+  }, [isModalOpen]);
+
+  // useEffect(() => {
+  //   if (coverImg || profileImg) ;
+  // }, [profileImg, coverImg]);
+
+  const handleImgChange = (e) => {
+    const media = URL.createObjectURL(e.target.files[0] || "");
+    e.target.id === "profile-img" ? setProfileImg(media) : setCoverImg(media);
+    setIsConfirmModalOpen(true);
+  };
+
+  return (
+    <>
+      <div>
+        <input id="cover-img" type="file" accept=".png,.jpeg" className="hidden" onChange={handleImgChange} />
+        <input id="profile-img" type="file" accept=".png,.jpeg" className="hidden" onChange={handleImgChange} />
+      </div>
+      <div className="flex flex-col items-center p-5 pb-25 gap-5 w-full lg:px-[25vw]">
+        <header className="text-4xl">Your Profile</header>
+        <div className="w-full">
+          {/* Cover image */}
+          <div className="relative w-full">
+            <img src={coverImg} className="rounded-2xl w-full h-full object-cover aspect-3/1" alt="cover image" />
+            <label htmlFor="cover-img">
+              <BiSolidMessageSquareEdit className="text-4xl absolute bottom-3 right-3 cursor-pointer" />
+            </label>
+          </div>
+
+          {/* Profile info */}
+          <div className="w-full h-45 relative flex gap-10 p-4 max-md:gap-0">
+            {/* Profile image */}
+            <div id="dp" className="w-50 h-50">
+              <img src={profileImg || "avatar-placeholder.png"} alt="profile image" className="w-50 h-50 aspect-square object-cover rounded-full absolute -top-10 max-md:w-40 max-md:h-40 max-md:-top-5" />
+              <label htmlFor="profile-img">
+                <BiSolidMessageSquareEdit className="text-4xl cursor-pointer -ml-5 absolute left-45 top-30 max-md:top-25 max-md:left-40" />
+              </label>
+            </div>
+            {/* fullname, username, etc... */}
+            <div className="profile-info">
+              <h1 className="text-2xl max-md:text-xl">{userInfo?.fullname || "Your fullname"}</h1>
+              <h2 className="text-lg text-gray-400">@{userInfo?.username || "Yout username"}</h2>
+              <div className="text-md mt-4 flex gap-x-5">
+                <p>{userInfo?.followers?.length} followers</p>
+                <p>{userInfo?.following?.length} following</p>
+              </div>
+            </div>
+          </div>
+          {/* Bio */}
+          <div className="flex justify-evenly max-md:flex-col gap-y-3 mb-3">
+            <p className="pb-2 inline rounded-xl text-center">{userInfo?.bio || "Bio will appear here once added"}</p>
+            <button className="btn btn-primary text-lg font-medium" onClick={() => setIsModalOpen(true)}>
+              <MdEdit className="mr-0.5" />
+              Edit Profile
+            </button>
+          </div>
+        </div>
+        <EditProfileModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} formRef={formRef} />
+        <ConfirmModal isConfirmModalOpen={isConfirmModalOpen} setIsConfirmModalOpen={setIsConfirmModalOpen} />
+        <CreatePost />
+        {userPosts.map((post) => (
+          <Post key={post._id} postData={post} />
+        ))}
+      </div>
+      <Navbar tab={tab} setTab={setTab} />
+    </>
+  );
+};
+
+export default ProfilePage;
+
+const EditProfileModal = memo(({ isModalOpen, setIsModalOpen, formRef }) => {
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!isOnline) return toast.error("No connection");
+    const formData = new FormData(e.target);
+    mutate(Object.fromEntries(formData.entries()));
+  };
+
+  const [{ currentPassword, newPassword }, setPassword] = useState({ currentPassword: null, newPassword: null });
+  return (
+    isModalOpen && (
+      <div className="fixed top-0 left-0 right-0 bottom-0 bg-black/50 backdrop-blur-sm flex justify-center items-center">
+        <form ref={formRef} action="" className="max-md:w-[80vw] h-max bg-black border-2 border-white/20 rounded-xl px-5 pt-7 pb-5 transition-all duration-300" style={{ transform: "scale(0)", opacity: 0 }} onSubmit={handleSubmit}>
+          <h1 className="text-center text-xl">Edit Profile</h1>
+          <div id="username-field">
+            <label htmlFor="username" className="block mb-2 pl-2">
+              User name
+            </label>
+            <input type="text" name="username" id="username" placeholder="user_98" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
+          </div>
+          <div id="fullname-field">
+            <label htmlFor="fullname" className="block mb-2 pl-2">
+              Full name
+            </label>
+            <input type="text" name="fullname" id="fullname" placeholder="in lowercase" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
+          </div>
+          <div id="bio-field">
+            <label htmlFor="bio" className="block mb-2 pl-2">
+              Bio
+            </label>
+            <textarea
+              rows={1}
+              placeholder="Describe yourself"
+              className="w-full outline-none border-none bg-gray-900 resize-none overflow-hidden rounded-lg px-3 py-2 text-sm"
+              onInput={(e) => {
+                e.target.style.height = "auto";
+                e.target.style.height = `${e.target.scrollHeight}px`;
+              }}
+            />
+          </div>
+          <hr className="text-gray-600 my-5 rounded-full" />
+          <div id="fullname-field">
+            <label htmlFor="current-password" className="block mb-2 pl-2">
+              Change password
+            </label>
+            <input type="password" name="current-password" id="current-password" placeholder="Current password" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
+            <input type="password" name="new-password" id="new-password" placeholder="New password" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
+          </div>
+          <div className="flex justify-center gap-10 mt-3">
+            <button type="reset" className="border-white border px-4 py-1 rounded-full cursor-pointer" onClick={() => setIsModalOpen(false)}>
+              close
+            </button>
+            <button type="submit" className="btn btn-primary" onClick={() => setIsModalOpen(false)}>
+              Update info
+            </button>
+          </div>
+        </form>
+      </div>
+    )
+  );
+});
+
+const ConfirmModal = memo(({ isConfirmModalOpen, setIsConfirmModalOpen }) => {
+  return (
+    isConfirmModalOpen && (
+      <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
+        <div className="bg-black max-md:w-[90vw] rounded-2xl flex gap-5 items-center justify-center p-5 flex-col border  border-gray-700">
+          <p className="text-xl">Confirm Update?</p>
+          <div>
+            <button className="btn btn-primary mr-5">Update</button>
+            <button className="btn btn-primary bg-black text-white border-gray-600" onClick={() => setIsConfirmModalOpen(false)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  );
+});

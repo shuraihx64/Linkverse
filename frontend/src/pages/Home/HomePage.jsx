@@ -1,0 +1,41 @@
+import Navbar from "../../components/common/Navbar";
+import RightSideBar from "../../components/common/RightSideBar";
+import logo from "../../assets/images/logo.png";
+import { useContext, useEffect, useState } from "react";
+import Posts from "./Posts";
+import { UserContext } from "../../contexts/UserContext";
+import { AuthContext } from "../../contexts/authContext";
+import toast from "react-hot-toast";
+import { useQuery } from "@tanstack/react-query";
+import backendUrl from "../../utils/backendUrl";
+import { useLocation, useNavigate } from "react-router-dom";
+
+const HomePage = () => {
+  const navigate = useNavigate();
+  const { state: navState } = useLocation();
+  const { tab, setTab, homeCategory, setHomeCategory } = useContext(UserContext);
+  const { authUser } = useContext(AuthContext);
+
+  return (
+    <div className="w-full lg:px-[25vw] flex justify-center flex-col items-center max-md:px-5">
+      {/* <img src={logo} alt="" className="w-20 h-20 fixed z-50 m-2.5 cursor-pointer" /> */}
+      <Navbar tab={tab} setTab={setTab} />
+      <div className={`bg-black w-full flex flex-col justify-center items-center`}>
+        <header className="max-md:text-3xl my-3 lg:text-4xl lg:my-6">Linkverse</header>
+        <div className="flex w-[80%] justify-center items-center  border border-gray-600 rounded-full">
+          <div className={` cursor-pointer w-full h-full text-center rounded-full mx-3 my-3 py-1 text-lg ${homeCategory === "feed" ? "bg-white text-black" : "text-white hover:bg-gray-700"}`} onClick={() => setHomeCategory("feed")}>
+            Feed
+          </div>
+          {/* <div className="w-1 h-8 rounded-full bg-white" /> */}
+          <div className={`cursor-pointer w-full h-full text-center rounded-full m-3 py-1 text-lg ${homeCategory === "following" ? "bg-white text-black" : "text-white hover:bg-gray-700"}`} onClick={() => setHomeCategory("following")}>
+            Following
+          </div>
+        </div>
+      </div>
+      <Posts homeCategory={homeCategory} />
+      <RightSideBar />
+    </div>
+  );
+};
+
+export default HomePage;

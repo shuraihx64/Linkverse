@@ -1,0 +1,159 @@
+import { useRef, useState, memo, useContext, useEffect } from "react";
+import avatar01 from "/avatars/boy1.png";
+import post01 from "/posts/post1.png";
+import { FaHeart } from "react-icons/fa6";
+import { FaComment } from "react-icons/fa";
+import { PiShareFatFill } from "react-icons/pi";
+import { IoSend } from "react-icons/io5";
+import { IoIosCloseCircle } from "react-icons/io";
+import { UserContext } from "../../contexts/UserContext";
+import backendUrl from "../../utils/backendUrl";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+
+const followOrUnfollow = async (username) => {
+  const res = await fetch(`${backendUrl}/follow/${username}`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({}),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json?.error);
+  return json;
+};
+
+const Post = memo(({ postData: { userId, username, text, img, likes, comments, createdAt } }) => {
+  const { tab } = useContext(UserContext);
+  const { data, mutate } = useMutation({
+    mutationFn: () => followOrUnfollow(username),
+    onSuccess: (data) => {
+      toast.success(data.message);
+      setIsFollowingPostAuthor(data.message === "Following" ? true : false);
+    },
+    onError: (err) => {
+      toast.error(err.message);
+      setIsFollowingPostAuthor(false);
+    },
+  });
+  const [isLiked, setIsLiked] = useState(false);
+  const [isCommentCliked, setIsCommentClicked] = useState(false);
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [isPostImgClicked, setIsPostImgClicked] = useState(false);
+  const [imgPreview, setImgPreview] = useState(null);
+  const { userInfo } = useContext(UserContext);
+  const [isFollowingPostAuthor, setIsFollowingPostAuthor] = useState(false);
+
+  useEffect(() => {
+    if (userInfo.following) {
+      setIsFollowingPostAuthor(userInfo.following.includes(userId) ? true : false);
+    }
+  }, [userInfo]);
+
+  const openImgPreview = (e) => {
+    setImgPreview(e.target.src);
+    setIsPostImgClicked(true);
+  };
+  const closeImgPreview = function (e) {
+    console.log(e.target);
+    if (e.target.id === "postImgPreview") setIsPostImgClicked(false);
+  };
+  return (
+    <div className="flex flex-col gap-10 border w-full rounded-2xl p-8 border-solid border-gray-600">
+      {isPostImgClicked && (
+        <div id="postImgPreview" className="fixed z-1000 inset-0 bg-black/50 backdrop-blur-[10px] flex flex-col justify-center items-center p-5" onClick={closeImgPreview}>
+          <img src={imgPreview} alt="" className="rounded-xl lg:max-w-[50vw] max-md:w-[90vw] max-h-[90dvh]" />
+        </div>
+      )}
+      <div className="flex items-center gap-5 justify-between" data-id="post-info">
+        <div className="flex items-center gap-5">
+          <img src={avatar01} alt="profile image" className="w-12 h-12 rounded-full cursor-pointer" />
+          <div>
+            <p className="text-xl font-semibold cursor-pointer">{username}</p>
+            <p className="text-sm">{createdAt}</p>
+          </div>
+        </div>
+        {tab === "home" && (
+          <button className="btn btn-primary" onClick={mutate}>
+            {isFollowingPostAuthor ? "Following" : "Follow"}
+          </button>
+        )}
+      </div>
+      {text && (
+        <div className="text-xl whitespace-pre-line" data-id="post-text">
+          {text}
+        </div>
+      )}
+      {!isImageLoaded && <div className="skeleton max-md:h-50 w-full rounded-2xl"></div>}
+
+      {img && (
+        <div className="w-full flex justify-center">
+          <img onLoad={() => setIsImageLoaded(true)} src={img} alt="post image" className={`rounded-2xl cursor-pointer transition-all duration-300 hover:scale-102 max-h-[40dvh] ${!isImageLoaded ? "hidden opacity-0" : "block opacity-100"}`} onClick={openImgPreview} />
+        </div>
+      )}
+
+      <div className="flex gap-25 justify-evenly items-center text-xl select-none text-primary max-md:px-10">
+        <div className={`flex justify-evenly items-center gap-2 cursor-pointer ${isLiked ? "text-red-500" : "text-white"}`} onClick={() => setIsLiked((prev) => !prev)}>
+          <FaHeart className="size-7" />
+          <span className="max-md:hidden">{isLiked ? "Liked" : "Like"}</span>
+        </div>
+        <div className="flex items-center gap-2 cursor-pointer" onClick={() => setIsCommentClicked((prev) => !prev)}>
+          <FaComment className=" size-7" />
+          <span className="max-md:hidden">Comment</span>
+        </div>
+        <div className="flex items-center gap-2 cursor-pointer">
+          <PiShareFatFill className=" size-7" />
+          <span className="max-md:hidden">Share</span>
+        </div>
+      </div>
+      {isCommentCliked && <CommentBlock />}
+    </div>
+  );
+});
+
+export default Post;
+
+const CommentBlock = memo(() => {
+  return (
+    <div className="w-full flex flex-col gap-5" id="current-user">
+      <div className="w-full h-0.5 bg-white rounded-full mb-3" />
+      <div>
+        <div className="flex gap-3">
+          <img src={avatar01} className="w-7" alt="" />
+          <span>You</span>
+        </div>
+        <div className="flex justify-between items-center gap-5 mt-1">
+          <textarea
+            name="current-user-comment"
+            id="current-user-comment"
+            placeholder="Comment here..."
+            className="w-full outline-none border-b-gray-600 border-b p-2 resize-none overflow-hidden"
+            rows={1}
+            onInput={(e) => {
+              e.target.style.height = "auto";
+              e.target.style.height = `${e.target.scrollHeight}px`;
+            }}></textarea>
+          <div className="text-2xl cursor-pointer hover:scale-105">
+            <IoSend />
+          </div>
+        </div>
+      </div>
+      <div id="user-comments" className="flex flex-col gap-5">
+        <div>
+          <div className="flex gap-3">
+            <img src={avatar01} alt="" className="w-7" />
+            <span>user52</span>
+          </div>
+          <p className="mt-3">useful! thank you.</p>
+        </div>
+        <div>
+          <div className="flex gap-3">
+            <img src={avatar01} alt="" className="w-7" />
+            <span>user59</span>
+          </div>
+          <p className="mt-3">awesome</p>
+        </div>
+      </div>
+    </div>
+  );
+});

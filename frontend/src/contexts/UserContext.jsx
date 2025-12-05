@@ -1,0 +1,32 @@
+import { useState } from "react";
+import { createContext } from "react";
+import useNetworkStatus from "../hooks/useNetworkStatus";
+import { Toaster } from "react-hot-toast";
+
+export const UserContext = createContext();
+
+const UserContextProvider = ({ children }) => {
+  const [tab, setTab] = useState(() => {
+    const urlPath = location.pathname.split("/")[1];
+    return urlPath === "" ? "home" : urlPath;
+  });
+  const [homeCategory, setHomeCategory] = useState("feed");
+  const [previewMedia, setPreviewMedia] = useState(null);
+  const [postText, setPostText] = useState("");
+  const [postMedia, setPostIMedia] = useState(null);
+  const [postsToShow, setPostsToShow] = useState([]);
+  const [userPosts, setUserPosts] = useState([]);
+  const [userInfo, setUserInfo] = useState({});
+  const isOnline = useNetworkStatus();
+
+  const userContextValue = { tab, setTab, homeCategory, setHomeCategory, previewMedia, setPreviewMedia, postText, setPostText, postMedia, setPostIMedia, postsToShow, setPostsToShow, userPosts, setUserPosts, userInfo, setUserInfo, isOnline };
+
+  return (
+    <UserContext.Provider value={userContextValue}>
+      {children}
+      <Toaster toastOptions={{ style: { maxWidth: "600px" } }} />
+    </UserContext.Provider>
+  );
+};
+
+export default UserContextProvider;

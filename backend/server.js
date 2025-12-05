@@ -1,0 +1,40 @@
+import express from "express";
+import dotenv from "dotenv";
+import authRoute from "./routes/auth.route.js";
+import userRoute from "./routes/user.route.js";
+import connectDB from "./db/connectDB.js";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import { v2 as cloudinary } from "cloudinary";
+import upload from "./utils/multer.js";
+import errorHandler from "./utils/errorHandler.js";
+import morgan from "morgan";
+import logFile from "./utils/morgan.js";
+
+const app = express();
+dotenv.config({ debug: false, path: "../.env" });
+const PORT = process.env.PORT;
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
+});
+
+app.use(morgan("combined", { stream: logFile }));
+app.use(cors({ credentials: true, origin: "http://localhost:5173" }));
+app.use(express.json());
+app.use(cookieParser());
+app.use(express.urlencoded({ extended: true }));
+
+app.use("/auth", authRoute);
+app.use("/", upload.single("postMedia"), userRoute);
+
+// error handling middleware
+app.use(errorHandler);
+
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+  connectDB();
+});
