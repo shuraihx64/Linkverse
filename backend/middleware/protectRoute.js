@@ -3,7 +3,7 @@ import User from "../models/user.model.js";
 
 const protectRoute = async (req, res, next) => {
   try {
-    const token = req.cookies.auth;
+    const token = req.signedCookies.auth;
     if (!token) {
       return res.status(401).json({ error: "Unauthorized: no token provided" });
       // return res.redirect("http://localhost:5173/auth/login");

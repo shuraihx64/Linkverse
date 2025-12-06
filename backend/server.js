@@ -25,7 +25,7 @@ cloudinary.config({
 app.use(morgan("combined", { stream: logFile }));
 app.use(cors({ credentials: true, origin: "http://localhost:5173" }));
 app.use(express.json());
-app.use(cookieParser());
+app.use(cookieParser(process.env.COOKIE_SECRET));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/auth", authRoute);

@@ -6,6 +6,7 @@ const generateToken = (userId, res) => {
   });
 
   res.cookie("auth", token, {
+    signed: true,
     maxAge: 10 * 24 * 60 * 60 * 1000,
     httpOnly: true,
     sameSite: "strict",

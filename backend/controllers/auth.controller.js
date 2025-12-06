@@ -44,7 +44,6 @@ const login = async (req, res) => {
       return res.status(400).json({ error: "Account not found. Try creating an account" });
     } else {
       const isPassCorrect = await bcrypt.compare(password, user.password || "");
-      console.log(isPassCorrect);
       if (!isPassCorrect) {
         return res.status(401).json({ error: "Incorrect Password" });
       }
@@ -138,7 +137,7 @@ const verifyEmail = async (req, res) => {
     }
     await user.updateOne({ isVerified: true, $unset: { expiresIn: 1 } });
     await validToken.deleteOne();
-    console.log("Email verification successful");
+    console.log("Email verification successful for", username);
     res.status(200).json({ message: "Email verification successful" });
   } catch (error) {
     console.log(error.message);
@@ -146,6 +145,7 @@ const verifyEmail = async (req, res) => {
   }
 };
 
+//verify client
 const verifyClient = async (req, res) => {
   try {
     const user = await User.findById(req.params.userId);
