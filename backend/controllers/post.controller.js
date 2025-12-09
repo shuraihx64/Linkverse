@@ -38,9 +38,16 @@ const deletePost = async (req, res) => {
     if (!_id) {
       return res.status(401).json({ error: "Unauthorized" });
     }
+    const postId = req.params.postId;
+    console.log(postId);
+
+    if (!postId) return res.status(404).json({ error: "Post not found in server" });
+    const deletedPost = await Post.findByIdAndDelete(postId);
+    if (!deletedPost) return res.status(404).json({ error: "Post not found in server" });
+    res.status(200).json({ message: "Post deleted" });
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ error: "Internal server error" });
+    console.log(error.message);
+    return res.status(500).json({ error: "Internal server error" });
   }
 };
 

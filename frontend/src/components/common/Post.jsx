@@ -1,4 +1,4 @@
-import { useRef, useState, memo, useContext, useEffect } from "react";
+import { useRef, useState, memo, useContext, useEffect, useCallback } from "react";
 import avatar01 from "/avatars/boy1.png";
 import post01 from "/posts/post1.png";
 import { FaHeart } from "react-icons/fa6";
@@ -11,6 +11,9 @@ import backendUrl from "../../utils/backendUrl";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { formatDistanceToNow } from "date-fns";
+import { MdDelete, MdCancel } from "react-icons/md";
+import { TiTick } from "react-icons/ti";
+import { AuthContext } from "../../contexts/authContext";
 
 const followOrUnfollow = async (username) => {
   const res = await fetch(`${backendUrl}/follow/${username}`, {
@@ -24,8 +27,18 @@ const followOrUnfollow = async (username) => {
   return json;
 };
 
-const Post = memo(({ postData: { userId, username, text, img, likes, comments, createdAt } }) => {
+const deleteUserPost = async (postId, username) => {
+  const res = await fetch(`${backendUrl}/${username}/posts/delete/${postId}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error((await res.json()).error);
+  return await res.json();
+};
+
+const Post = ({ postData: { _id: postId, userId, username, text, img, likes, comments, createdAt }, refetchUserPosts }) => {
   const { tab } = useContext(UserContext);
+  const { authUser } = useContext(AuthContext);
   const { data, mutate } = useMutation({
     mutationFn: () => followOrUnfollow(username),
     onSuccess: (data) => {
@@ -39,6 +52,7 @@ const Post = memo(({ postData: { userId, username, text, img, likes, comments, c
   });
   const [isLiked, setIsLiked] = useState(false);
   const [isCommentCliked, setIsCommentClicked] = useState(false);
+  const [isDeleteCliked, setIsDeleteClicked] = useState(false);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isPostImgClicked, setIsPostImgClicked] = useState(false);
   const [imgPreview, setImgPreview] = useState(null);
@@ -70,14 +84,18 @@ const Post = memo(({ postData: { userId, username, text, img, likes, comments, c
         <div className="flex items-center gap-5">
           <img src={avatar01} alt="profile image" className="w-12 h-12 rounded-full cursor-pointer" />
           <div>
-            <p className="text-xl font-semibold cursor-pointer">{username}</p>
+            <p className="text-lg font-semibold cursor-pointer">
+              {username} {tab === "profile" && "(You)"}
+            </p>
             <p className="text-sm">{formatDistanceToNow(createdAt, { addSuffix: true, includeSeconds: true })}</p>
           </div>
         </div>
-        {tab === "home" && (
+        {tab === "home" ? (
           <button className="btn btn-primary" onClick={mutate}>
             {isFollowingPostAuthor ? "Following" : "Follow"}
           </button>
+        ) : (
+          <div className="text-white text-2xl">{isDeleteCliked ? <DeleteConfirm postId={postId} username={username} setIsDeleteClicked={setIsDeleteClicked} refetchUserPosts={refetchUserPosts} /> : <MdDelete onClick={() => setIsDeleteClicked(true)} className="cursor-pointer" />}</div>
         )}
       </div>
       {text && (
@@ -110,51 +128,95 @@ const Post = memo(({ postData: { userId, username, text, img, likes, comments, c
       {isCommentCliked && <CommentBlock />}
     </div>
   );
-});
+};
 
 export default Post;
 
-const CommentBlock = memo(() => {
+const CommentBlock = memo(
+  () => {
+    return (
+      <div className="w-full flex flex-col gap-5" id="current-user">
+        <div className="w-full h-0.5 bg-white rounded-full mb-3" />
+        <div>
+          <div className="flex gap-3">
+            <img src={avatar01} className="w-7" alt="" />
+            <span>You</span>
+          </div>
+          <div className="flex justify-between items-center gap-5 mt-1">
+            <textarea
+              name="current-user-comment"
+              id="current-user-comment"
+              placeholder="Comment here..."
+              className="w-full outline-none border-b-gray-600 border-b p-2 resize-none overflow-hidden"
+              rows={1}
+              onInput={(e) => {
+                e.target.style.height = "auto";
+                e.target.style.height = `${e.target.scrollHeight}px`;
+              }}></textarea>
+            <div className="text-2xl cursor-pointer hover:scale-105">
+              <IoSend />
+            </div>
+          </div>
+        </div>
+        <div id="user-comments" className="flex flex-col gap-5">
+          <div>
+            <div className="flex gap-3">
+              <img src={avatar01} alt="" className="w-7" />
+              <span>user52</span>
+            </div>
+            <p className="mt-3">useful! thank you.</p>
+          </div>
+          <div>
+            <div className="flex gap-3">
+              <img src={avatar01} alt="" className="w-7" />
+              <span>user59</span>
+            </div>
+            <p className="mt-3">awesome</p>
+          </div>
+        </div>
+      </div>
+    );
+  },
+  () => true
+);
+
+const DeleteConfirm = ({ postId, username, setIsDeleteClicked, refetchUserPosts }) => {
+  const {
+    mutateAsync: deletePost,
+    data,
+    error,
+    isSuccess,
+    isPending: isDeleting,
+  } = useMutation({
+    mutationFn: deleteUserPost,
+    onSuccess: () => {
+      setIsDeletionConfirmed(true);
+      setIsDeleteClicked(false);
+      refetchUserPosts();
+    },
+  });
+  const handleClick = () => {
+    toast.promise(deletePost(postId, username), {
+      loading: "Deleting...",
+      success: (data) => <b>{data.message}</b>,
+      error: (err) => <b>{err.message}</b>,
+    });
+  };
+
+  const [isDeletionConfirmed, setIsDeletionConfirmed] = useState(false);
   return (
-    <div className="w-full flex flex-col gap-5" id="current-user">
-      <div className="w-full h-0.5 bg-white rounded-full mb-3" />
-      <div>
-        <div className="flex gap-3">
-          <img src={avatar01} className="w-7" alt="" />
-          <span>You</span>
-        </div>
-        <div className="flex justify-between items-center gap-5 mt-1">
-          <textarea
-            name="current-user-comment"
-            id="current-user-comment"
-            placeholder="Comment here..."
-            className="w-full outline-none border-b-gray-600 border-b p-2 resize-none overflow-hidden"
-            rows={1}
-            onInput={(e) => {
-              e.target.style.height = "auto";
-              e.target.style.height = `${e.target.scrollHeight}px`;
-            }}></textarea>
-          <div className="text-2xl cursor-pointer hover:scale-105">
-            <IoSend />
-          </div>
-        </div>
-      </div>
-      <div id="user-comments" className="flex flex-col gap-5">
-        <div>
-          <div className="flex gap-3">
-            <img src={avatar01} alt="" className="w-7" />
-            <span>user52</span>
-          </div>
-          <p className="mt-3">useful! thank you.</p>
-        </div>
-        <div>
-          <div className="flex gap-3">
-            <img src={avatar01} alt="" className="w-7" />
-            <span>user59</span>
-          </div>
-          <p className="mt-3">awesome</p>
-        </div>
-      </div>
+    <div className={`flex gap-2 p-2 rounded-xl text-[25px] ${isDeleting ? "bg-white/50" : "bg-white"}`}>
+      <button className="text-black cursor-pointer" disabled={isDeleting}>
+        <MdCancel
+          onClick={() => {
+            setIsDeletionConfirmed(false);
+            setIsDeleteClicked(false);
+          }}
+        />
+      </button>
+      <button className="text-black cursor-pointer" disabled={isDeleting}>
+        <TiTick onClick={handleClick} />
+      </button>
     </div>
   );
-});
+};

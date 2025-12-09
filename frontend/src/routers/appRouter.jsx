@@ -4,12 +4,12 @@ import VerifyEmailPage from "../pages/auth/VerifyEmailPage.jsx";
 import NotificationsPage from "../pages/Notifications/NotificationsPage.jsx";
 import ProfilePage from "../pages/Profile/ProfilePage.jsx";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import App from "../App.jsx";
 import ClientErrorPage from "../pages/ErrorPages/ClientErrorPage.jsx";
+import HomePage from "../pages/Home/HomePage.jsx";
 
 const AppRouter = () => {
   const router = createBrowserRouter([
-    { index: true, Component: App },
+    { index: true, Component: HomePage },
     {
       path: "/auth",
       children: [
@@ -20,7 +20,7 @@ const AppRouter = () => {
     },
     { path: "/notifications", Component: NotificationsPage },
     { path: "/profile", Component: ProfilePage },
-    { path: "*", Component: App },
+    { path: "*", Component: HomePage },
     { path: "*", errorElement: <ClientErrorPage /> },
   ]);
   return <RouterProvider router={router} />;

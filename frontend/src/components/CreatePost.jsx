@@ -7,7 +7,7 @@ import baseUrl from "../utils/backendUrl";
 import toast from "react-hot-toast";
 import { UserContext } from "../contexts/UserContext";
 
-export const CreatePost = () => {
+export const CreatePost = ({ refetchUserPosts, tab }) => {
   const { previewMedia, setPreviewMedia, postText, setPostText, postMedia, setPostIMedia } = useContext(UserContext);
 
   const handleChange = (e) => {
@@ -28,6 +28,7 @@ export const CreatePost = () => {
       return await res.json();
     },
     onSuccess: () => {
+      if (tab === "profile") refetchUserPosts();
       setPreviewMedia(null);
       setPostText("");
     },
@@ -45,7 +46,7 @@ export const CreatePost = () => {
   };
 
   return (
-    <div className="w-full border p-5 rounded-2xl border-solid border-gray-600 flex flex-col gap-6">
+    <div className="w-full border p-5 rounded-2xl border-solid border-gray-600 flex flex-col gap-5 pb-1.5">
       <div>
         <textarea
           value={postText}
@@ -61,7 +62,7 @@ export const CreatePost = () => {
         />
       </div>
       <div className="flex items-center justify-between -my-2">
-        <div className="flex gap-3 px-3 items-center">
+        <div className="flex gap-3 px-2 items-center">
           <div className="cursor-pointer">
             <label htmlFor="createPostFile" className="cursor-pointer">
               <IoMdImage className={`transition-all hover:scale-105 text-3xl text-primary ${isPending ? "cursor-not-allowed opacity-50" : ""}`} />

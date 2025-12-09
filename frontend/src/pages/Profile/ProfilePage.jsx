@@ -16,7 +16,46 @@ const ProfilePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const { tab, setTab, userPosts, setUserPosts, userInfo, setUserInfo, isOnline } = useContext(UserContext);
+  const { authUser } = useContext(AuthContext);
   const formRef = useRef();
+
+  //----------Getting profile data-----------
+
+  const getProfile = useCallback(async () => {
+    let res = await fetch(`${backendUrl}/${authUser?.username}`, {
+      method: "GET",
+      credentials: "include",
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error);
+    return json;
+  });
+
+  const {
+    data,
+    error,
+    isSuccess,
+    isError,
+    isFetching,
+    refetch: refetchUserPosts,
+  } = useQuery({
+    queryKey: ["user", authUser?.username],
+    queryFn: getProfile,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    staleTime: 36000,
+  });
+
+  useEffect(() => {
+    if (data) {
+      setUserPosts(data?.posts);
+      setUserInfo({ ...data, posts: null });
+    } else if (isError) {
+      toast.error(authError?.message, { id: "postError" });
+    }
+  }, [data]);
+
+  //-----------------------------------------
 
   useEffect(() => {
     const formStyles = formRef.current?.style;
@@ -40,6 +79,21 @@ const ProfilePage = () => {
     setIsConfirmModalOpen(true);
   };
 
+  if (isFetching)
+    return (
+      <div className="flex justify-center items-center p-10 h-dvh">
+        <div className="flex max-md:w-full flex-col gap-4">
+          <div className="flex items-center gap-4">
+            <div className="skeleton h-16 w-16 shrink-0 rounded-full"></div>
+            <div className="flex flex-col gap-4">
+              <div className="skeleton h-4 w-20"></div>
+              <div className="skeleton h-4 w-28"></div>
+            </div>
+          </div>
+          <div className="skeleton h-100 w-full rounded-2xl"></div>
+        </div>
+      </div>
+    );
   return (
     <>
       <div>
@@ -47,7 +101,7 @@ const ProfilePage = () => {
         <input id="profile-img" type="file" accept=".png,.jpeg" className="hidden" onChange={handleImgChange} />
       </div>
       <div className="flex flex-col items-center p-5 pb-25 gap-5 w-full lg:px-[25vw]">
-        <header className="text-4xl">Your Profile</header>
+        {/* <header className="text-4xl">Your Profile</header> */}
         <div className="w-full">
           {/* Cover image */}
           <div className="relative w-full">
@@ -87,9 +141,9 @@ const ProfilePage = () => {
         </div>
         <EditProfileModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} formRef={formRef} />
         <ConfirmModal isConfirmModalOpen={isConfirmModalOpen} setIsConfirmModalOpen={setIsConfirmModalOpen} />
-        <CreatePost />
-        {userPosts.map((post) => (
-          <Post key={post._id} postData={post} />
+        <CreatePost refetchUserPosts={refetchUserPosts} tab={"profile"} />
+        {userPosts?.map((post) => (
+          <Post key={post._id} postData={post} refetchUserPosts={refetchUserPosts} />
         ))}
       </div>
       <Navbar tab={tab} setTab={setTab} />
