@@ -10,6 +10,7 @@ import { UserContext } from "../../contexts/UserContext";
 import backendUrl from "../../utils/backendUrl";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
+import { formatDistanceToNow } from "date-fns";
 
 const followOrUnfollow = async (username) => {
   const res = await fetch(`${backendUrl}/follow/${username}`, {
@@ -70,7 +71,7 @@ const Post = memo(({ postData: { userId, username, text, img, likes, comments, c
           <img src={avatar01} alt="profile image" className="w-12 h-12 rounded-full cursor-pointer" />
           <div>
             <p className="text-xl font-semibold cursor-pointer">{username}</p>
-            <p className="text-sm">{createdAt}</p>
+            <p className="text-sm">{formatDistanceToNow(createdAt, { addSuffix: true, includeSeconds: true })}</p>
           </div>
         </div>
         {tab === "home" && (

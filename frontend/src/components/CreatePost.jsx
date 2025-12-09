@@ -45,7 +45,7 @@ export const CreatePost = () => {
   };
 
   return (
-    <div className="max-md:w-full border p-5 rounded-2xl border-solid border-gray-600 flex flex-col gap-6">
+    <div className="w-full border p-5 rounded-2xl border-solid border-gray-600 flex flex-col gap-6">
       <div>
         <textarea
           value={postText}
