@@ -52,10 +52,9 @@ const UserSchema = mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    expiresIn: {
+    verifyBefore: {
       type: Date,
-      default: Date.now,
-      expires: 3600,
+      index: {expires: 0},
     },
   },
   { timestamps: true }

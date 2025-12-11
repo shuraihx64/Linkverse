@@ -12,6 +12,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { formatDistanceToNow } from "date-fns";
 import { MdDelete, MdCancel } from "react-icons/md";
+import { RiUserFollowFill } from "react-icons/ri";
 import { TiTick } from "react-icons/ti";
 import { AuthContext } from "../../contexts/authContext";
 
@@ -39,7 +40,7 @@ const deleteUserPost = async (postId, username) => {
 const Post = ({ postData: { _id: postId, userId, username, text, img, likes, comments, createdAt }, refetchUserPosts }) => {
   const { tab } = useContext(UserContext);
   const { authUser } = useContext(AuthContext);
-  const { data, mutate } = useMutation({
+  const { data, mutate: followOrUnfollowUser } = useMutation({
     mutationFn: () => followOrUnfollow(username),
     onSuccess: (data) => {
       toast.success(data.message);
@@ -57,13 +58,17 @@ const Post = ({ postData: { _id: postId, userId, username, text, img, likes, com
   const [isPostImgClicked, setIsPostImgClicked] = useState(false);
   const [imgPreview, setImgPreview] = useState(null);
   const { userInfo } = useContext(UserContext);
-  const [isFollowingPostAuthor, setIsFollowingPostAuthor] = useState(false);
-
-  useEffect(() => {
-    if (userInfo.following) {
-      setIsFollowingPostAuthor(userInfo.following.includes(userId) ? true : false);
+  const [isFollowingPostAuthor, setIsFollowingPostAuthor] = useState(() => {
+    if (authUser?.following) {
+      return authUser.following?.includes(userId) ? true : false;
     }
-  }, [userInfo]);
+  });
+
+  // useEffect(() => {
+  //   if (userInfo.following) {
+  //     setIsFollowingPostAuthor(userInfo.following.includes(userId) ? true : false);
+  //   }
+  // }, [userInfo]);
 
   const openImgPreview = (e) => {
     setImgPreview(e.target.src);
@@ -91,8 +96,8 @@ const Post = ({ postData: { _id: postId, userId, username, text, img, likes, com
           </div>
         </div>
         {tab === "home" ? (
-          <button className="btn btn-primary" onClick={mutate}>
-            {isFollowingPostAuthor ? "Following" : "Follow"}
+          <button className="btn btn-primary" onClick={followOrUnfollowUser}>
+            {isFollowingPostAuthor ? <RiUserFollowFill className="text-lg" /> : "Follow"}
           </button>
         ) : (
           <div className="text-white text-2xl">{isDeleteCliked ? <DeleteConfirm postId={postId} username={username} setIsDeleteClicked={setIsDeleteClicked} refetchUserPosts={refetchUserPosts} /> : <MdDelete onClick={() => setIsDeleteClicked(true)} className="cursor-pointer" />}</div>
@@ -111,18 +116,18 @@ const Post = ({ postData: { _id: postId, userId, username, text, img, likes, com
         </div>
       )}
 
-      <div className="flex gap-25 justify-evenly items-center text-xl select-none text-primary max-md:px-10">
-        <div className={`flex justify-evenly items-center gap-2 cursor-pointer ${isLiked ? "text-red-500" : "text-white"}`} onClick={() => setIsLiked((prev) => !prev)}>
-          <FaHeart className="size-7" />
-          <span className="max-md:hidden">{isLiked ? "Liked" : "Like"}</span>
+      <div className="w-full flex justify-evenly items-center text-xl select-none text-primary">
+        <div className={`flex justify-evenly items-center gap-2 cursor-pointer`} onClick={() => setIsLiked((prev) => !prev)}>
+          <FaHeart className={`size-7 transition-all ${isLiked ? "text-red-500" : "text-white"}`} />
+          <span className="text-base">1.5K</span>
         </div>
         <div className="flex items-center gap-2 cursor-pointer" onClick={() => setIsCommentClicked((prev) => !prev)}>
           <FaComment className=" size-7" />
-          <span className="max-md:hidden">Comment</span>
+          <span className="text-base">524</span>
         </div>
         <div className="flex items-center gap-2 cursor-pointer">
           <PiShareFatFill className=" size-7" />
-          <span className="max-md:hidden">Share</span>
+          <span className="text-base">210</span>
         </div>
       </div>
       {isCommentCliked && <CommentBlock />}
@@ -180,43 +185,46 @@ const CommentBlock = memo(
   () => true
 );
 
-const DeleteConfirm = ({ postId, username, setIsDeleteClicked, refetchUserPosts }) => {
-  const {
-    mutateAsync: deletePost,
-    data,
-    error,
-    isSuccess,
-    isPending: isDeleting,
-  } = useMutation({
-    mutationFn: deleteUserPost,
-    onSuccess: () => {
-      setIsDeletionConfirmed(true);
-      setIsDeleteClicked(false);
-      refetchUserPosts();
-    },
-  });
-  const handleClick = () => {
-    toast.promise(deletePost(postId, username), {
-      loading: "Deleting...",
-      success: (data) => <b>{data.message}</b>,
-      error: (err) => <b>{err.message}</b>,
+const DeleteConfirm = memo(
+  ({ postId, username, setIsDeleteClicked, refetchUserPosts }) => {
+    const {
+      mutateAsync: deletePost,
+      data,
+      error,
+      isSuccess,
+      isPending: isDeleting,
+    } = useMutation({
+      mutationFn: deleteUserPost,
+      onSuccess: () => {
+        setIsDeletionConfirmed(true);
+        setIsDeleteClicked(false);
+        refetchUserPosts();
+      },
     });
-  };
+    const handleClick = () => {
+      toast.promise(deletePost(postId, username), {
+        loading: "Deleting...",
+        success: (data) => <b>{data.message}</b>,
+        error: (err) => <b>{err.message}</b>,
+      });
+    };
 
-  const [isDeletionConfirmed, setIsDeletionConfirmed] = useState(false);
-  return (
-    <div className={`flex gap-2 p-2 rounded-xl text-[25px] ${isDeleting ? "bg-white/50" : "bg-white"}`}>
-      <button className="text-black cursor-pointer" disabled={isDeleting}>
-        <MdCancel
-          onClick={() => {
-            setIsDeletionConfirmed(false);
-            setIsDeleteClicked(false);
-          }}
-        />
-      </button>
-      <button className="text-black cursor-pointer" disabled={isDeleting}>
-        <TiTick onClick={handleClick} />
-      </button>
-    </div>
-  );
-};
+    const [isDeletionConfirmed, setIsDeletionConfirmed] = useState(false);
+    return (
+      <div className={`flex gap-2 p-2 rounded-xl text-[25px] ${isDeleting ? "bg-white/50" : "bg-white"}`}>
+        <button className="text-black cursor-pointer" disabled={isDeleting}>
+          <MdCancel
+            onClick={() => {
+              setIsDeletionConfirmed(false);
+              setIsDeleteClicked(false);
+            }}
+          />
+        </button>
+        <button className="text-black cursor-pointer" disabled={isDeleting}>
+          <TiTick onClick={handleClick} />
+        </button>
+      </div>
+    );
+  },
+  () => true
+);

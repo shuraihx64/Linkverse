@@ -1,25 +1,32 @@
 import Navbar from "../../components/common/Navbar";
 import RightSideBar from "../../components/common/RightSideBar";
 import logo from "../../assets/images/logo.png";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import Posts from "./Posts";
 import { UserContext } from "../../contexts/UserContext";
 import { AuthContext } from "../../contexts/authContext";
 import toast from "react-hot-toast";
-import { useQuery } from "@tanstack/react-query";
-import backendUrl from "../../utils/backendUrl";
+
 import { useLocation, useNavigate } from "react-router-dom";
 import { memo } from "react";
+import gsap from "gsap";
 
 const HomePage = memo(
   () => {
-    const navigate = useNavigate();
+    const homePageDiv = useRef();
     const { state: navState } = useLocation();
     const { tab, setTab, homeCategory, setHomeCategory } = useContext(UserContext);
     const { authUser } = useContext(AuthContext);
 
+    useEffect(() => {
+      gsap.from(homePageDiv.current, {
+        duration: 0.5,
+        opacity: 0,
+      });
+    }, []);
+
     return (
-      <div className="w-full lg:px-[25vw] flex justify-center flex-col items-center max-md:px-5">
+      <div className="w-full lg:px-[25vw] flex justify-center flex-col items-center max-md:px-5" ref={homePageDiv}>
         {/* <img src={logo} alt="" className="w-20 h-20 fixed z-50 m-2.5 cursor-pointer" /> */}
         <Navbar tab={tab} setTab={setTab} />
         <div className={`bg-black w-full flex flex-col justify-center items-center`}>

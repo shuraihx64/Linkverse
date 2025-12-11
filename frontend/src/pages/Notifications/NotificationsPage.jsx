@@ -1,13 +1,23 @@
-import { memo, useContext } from "react";
+import { memo, useContext, useEffect, useRef } from "react";
 import Navbar from "../../components/common/Navbar.jsx";
 import avatar02 from "/avatars/boy2.png";
 import { IoIosCloseCircle } from "react-icons/io";
 import { UserContext } from "../../contexts/UserContext.jsx";
+import gsap from "gsap";
 
 const NotificationsPage = () => {
+  const notificationPageDiv = useRef();
   const { tab, setTab } = useContext(UserContext);
+
+  useEffect(() => {
+    gsap.from(notificationPageDiv.current, {
+      duration: 0.5,
+      opacity: 0,
+    });
+  }, []);
+
   return (
-    <>
+    <div ref={notificationPageDiv}>
       <div className="flex flex-col items-center p-10 gap-10 justify-center lg:px-[25vw]">
         <header className="text-4xl">Notifications</header>
         <div className="w-full flex flex-col gap-3">
@@ -23,7 +33,7 @@ const NotificationsPage = () => {
         </div>
       </div>
       <Navbar tab={tab} setTab={setTab} />
-    </>
+    </div>
   );
 };
 

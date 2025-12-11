@@ -24,7 +24,7 @@ const signup = async (req, res) => {
       return res.status(409).json({ error: "Password must be at least 8 characters long" });
     }
     const hashedPass = await bcrypt.hash(password, 10);
-    const newUser = await User.create({ username, fullname, email, password: hashedPass });
+    const newUser = await User.create({ username, fullname, email, password: hashedPass, verifyBefore: new Date(Date.now() + 3600 * 1000) });
     if (!newUser) {
       return res.status(400).json({ error: "Unable to create your account. Please try again" });
     }
@@ -79,7 +79,7 @@ const getMe = async (req, res) => {
     const postsToShow = await Post.find({ username: { $ne: user.username } })
       .lean()
       .sort({ createdAt: -1 });
-    res.status(200).json({ userId: user._id, username: user.username, fullname: user.fullname, email: user.email, postsToShow });
+    res.status(200).json({ userId: user._id, username: user.username, fullname: user.fullname, email: user.email, postsToShow, following: user.following });
   } catch (error) {
     console.log(error.message);
     res.status(400).json({ message: "Error finding your account" });
@@ -135,7 +135,8 @@ const verifyEmail = async (req, res) => {
     if (!validToken) {
       return res.status(404).json({ error: "Invalid token" });
     }
-    await user.updateOne({ isVerified: true, $unset: { expiresIn: 1 } });
+    await user.updateOne({ isVerified: true, $unset: { verifyBefore: "" } });
+    await User.collection.dropIndex("expiresIn_1");
     await validToken.deleteOne();
     console.log("Email verification successful for", username);
     res.status(200).json({ message: "Email verification successful" });
