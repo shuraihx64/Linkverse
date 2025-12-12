@@ -7,12 +7,14 @@ import { UserContext } from "../../contexts/UserContext.jsx";
 import Post from "../../components/common/Post.jsx";
 import backendUrl from "../../utils/backendUrl.js";
 import { AuthContext } from "../../contexts/authContext.jsx";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { CreatePost } from "../../components/CreatePost.jsx";
 import gsap from "gsap";
+import { useNavigate } from "react-router-dom";
 
 const ProfilePage = () => {
+  const navigate = useNavigate();
   const profilePageDiv = useRef();
   const [temp, setTemp] = useState(null);
   const [coverImg, setCoverImg] = useState("/cover3.jpg");
@@ -69,7 +71,27 @@ const ProfilePage = () => {
   }, [data]);
 
   //---------------------Handling logout--------------------
+  const { data: logoutData, mutate: logout } = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`${backendUrl}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error);
+      return json.message;
+    },
+    onSuccess: (data) => {
+      history.replaceState({}, "", "/auth/login");
+
+      navigate("/auth/login", { replace: true });
+      toast.success(data);
+    },
+    onError: (err) => toast.error(err),
+  });
   //--------------------------------------------------------
+
   const ConfirmModal = memo(() => {
     return (
       isConfirmModalOpen && (
@@ -132,7 +154,7 @@ const ProfilePage = () => {
       <div className="flex flex-col items-center px-5 pb-25 gap-5 w-full lg:px-[25vw] transition-all">
         <header className="-mt-5 py-4 sticky top-0 z-500 text-2xl flex justify-between items-center bg-black w-full border-b border-b-gray-600">
           <h1 className="flex-1 text-center -mr-10">Your Profile</h1>
-          <TbLogout className="text-4xl cursor-pointer" />
+          <TbLogout className="text-4xl cursor-pointer" onClick={() => logout()} />
         </header>
         <div className="w-full">
           {/* Cover image */}
@@ -144,7 +166,7 @@ const ProfilePage = () => {
           </div>
 
           {/* Profile info */}
-          <div className="w-full h-45 relative flex gap-10 p-4 max-md:gap-0">
+          <div className="w-full h-42 relative flex gap-10 p-4 max-md:gap-0">
             {/* Profile image */}
             <div id="dp" className="w-50 h-50">
               <img src={profileImg || "avatar-placeholder.png"} alt="profile image" className="w-50 h-50 aspect-square object-cover rounded-full absolute -top-10 max-md:w-40 max-md:h-40 max-md:-top-5" />
@@ -156,7 +178,7 @@ const ProfilePage = () => {
             <div className="profile-info">
               <h1 className="text-2xl max-md:text-xl">{userInfo?.fullname || "Your fullname"}</h1>
               <h2 className="text-lg text-gray-400">@{userInfo?.username || "Your username"}</h2>
-              <div className="text-md mt-4 flex gap-x-5">
+              <div className="text-md mt-1.5 flex gap-x-5">
                 <p>{userInfo?.followers?.length} followers</p>
                 <p>{userInfo?.following?.length} following</p>
               </div>
@@ -164,16 +186,17 @@ const ProfilePage = () => {
           </div>
           {/* Bio */}
           <div className="flex justify-evenly items-center max-md:flex-col gap-y-3 mb-2">
-            <p className="pb-2 inline rounded-xl text-center">{userInfo?.bio || "Bio will appear here once added"}</p>
-            <button className="btn btn-primary text-lg font-medium max-md:w-[75%]" onClick={() => setIsModalOpen(true)}>
+            <p className="px-2 inline pb-3 rounded-xl self-start">{userInfo?.bio || "Bio will appear here once added"}</p>
+            <button className="btn btn-primary text-lg font-medium max-md:w-full" onClick={() => setIsModalOpen(true)}>
               <MdEdit className="mr-0.5" />
               Edit Profile
-            </button>
+            </button>{" "}
           </div>
         </div>
-        <EditProfileModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} formRef={formRef} formBgRef={formBgRef} />
+        <EditProfileModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} formRef={formRef} formBgRef={formBgRef} userInfo={userInfo} />
         <ConfirmModal />
         <CreatePost refetchUserPosts={refetchUserPosts} tab={"profile"} />
+        <h2 className="text-xl">Posted by you</h2>
         {userPosts?.map((post) => (
           <Post key={post._id} postData={post} refetchUserPosts={refetchUserPosts} />
         ))}
@@ -185,7 +208,7 @@ const ProfilePage = () => {
 
 export default ProfilePage;
 
-const EditProfileModal = memo(({ isModalOpen, setIsModalOpen, formRef, formBgRef }) => {
+const EditProfileModal = memo(({ isModalOpen, setIsModalOpen, formRef, formBgRef, userInfo }) => {
   useEffect(() => {
     if (isModalOpen) {
       gsap.from(formRef?.current, {
@@ -231,13 +254,13 @@ const EditProfileModal = memo(({ isModalOpen, setIsModalOpen, formRef, formBgRef
             <label htmlFor="username" className="block mb-2 pl-2">
               User name
             </label>
-            <input type="text" name="username" id="username" placeholder="user_98" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
+            <input type="text" name="username" id="username" placeholder={userInfo?.username} className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
           </div>
           <div id="fullname-field">
             <label htmlFor="fullname" className="block mb-2 pl-2">
               Full name
             </label>
-            <input type="text" name="fullname" id="fullname" placeholder="in lowercase" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
+            <input type="text" name="fullname" id="fullname" placeholder={userInfo?.fullname} className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
           </div>
           <div id="bio-field">
             <label htmlFor="bio" className="block mb-2 pl-2">
@@ -245,7 +268,7 @@ const EditProfileModal = memo(({ isModalOpen, setIsModalOpen, formRef, formBgRef
             </label>
             <textarea
               rows={1}
-              placeholder="Describe yourself"
+              placeholder={userInfo?.bio || "Describe yourself"}
               className="w-full outline-none border-none bg-gray-900 resize-none overflow-hidden rounded-lg px-3 py-2 text-sm"
               onInput={(e) => {
                 e.target.style.height = "auto";

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createContext } from "react";
 import useNetworkStatus from "../hooks/useNetworkStatus";
 import { Toaster } from "react-hot-toast";
@@ -10,6 +10,11 @@ const UserContextProvider = ({ children }) => {
     const urlPath = location.pathname.split("/")[1];
     return urlPath === "" ? "home" : urlPath;
   });
+
+  useEffect(() => {
+    const urlPath = location.pathname.split("/")[1];
+    setTab(urlPath === "" ? "home" : urlPath);
+  }, [tab]);
   const [homeCategory, setHomeCategory] = useState("feed");
   const [previewMedia, setPreviewMedia] = useState(null);
   const [postText, setPostText] = useState("");

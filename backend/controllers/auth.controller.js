@@ -20,7 +20,7 @@ const signup = async (req, res) => {
     if (await User.findOne({ email })) {
       return res.status(400).json({ error: "Email already exists. Click the login link below" });
     }
-    if (password.length < 2) {
+    if (password.length < 8) {
       return res.status(409).json({ error: "Password must be at least 8 characters long" });
     }
     const hashedPass = await bcrypt.hash(password, 10);
@@ -59,15 +59,17 @@ const login = async (req, res) => {
 //logout
 const logout = async (req, res) => {
   try {
-    res.clearCookie("auth", {
+    const r = res.clearCookie("auth", {
       httpOnly: true,
       sameSite: "strict",
       secure: process.env.NODE_ENV !== "development",
     });
+    console.log(r.finished);
+
     res.status(200).json({ message: "Logged out" });
   } catch (error) {
     console.log(error.message);
-    res.status(500).json({ message: "Error logging out" });
+    res.status(500).json({ error: "Error logging out" });
   }
 };
 

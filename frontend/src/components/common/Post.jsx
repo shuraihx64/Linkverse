@@ -70,18 +70,25 @@ const Post = ({ postData: { _id: postId, userId, username, text, img, likes, com
   //   }
   // }, [userInfo]);
 
+  useEffect(() => {
+    if (isPostImgClicked) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+  }, [isPostImgClicked]);
+
   const openImgPreview = (e) => {
     setImgPreview(e.target.src);
     setIsPostImgClicked(true);
   };
   const closeImgPreview = function (e) {
-    console.log(e.target);
     if (e.target.id === "postImgPreview") setIsPostImgClicked(false);
   };
   return (
     <div className="flex flex-col gap-10 border w-full rounded-2xl p-8 border-solid border-gray-600">
       {isPostImgClicked && (
-        <div id="postImgPreview" className="fixed z-1000 inset-0 bg-black/50 backdrop-blur-[10px] flex flex-col justify-center items-center p-5" onClick={closeImgPreview}>
+        <div id="postImgPreview" className="fixed z-1000 inset-0 bg-black/50 backdrop-blur-[10px] flex flex-col justify-center items-center p-5 h-screen" onClick={closeImgPreview}>
           <img src={imgPreview} alt="" className="rounded-xl lg:max-w-[50vw] max-md:w-[90vw] max-h-[90dvh]" />
         </div>
       )}

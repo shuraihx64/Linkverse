@@ -21,10 +21,6 @@ const AppRouter = () => {
         { index: true, Component: HomePage },
         { path: "notifications", Component: NotificationsPage },
         { path: "profile", Component: ProfilePage },
-        {
-          path: "*",
-          loader: () => redirect("/"),
-        },
       ],
       loader: async () => {
         if (authUser) return;
@@ -47,7 +43,10 @@ const AppRouter = () => {
         { path: "signup/verify-email", Component: VerifyEmailPage },
       ],
     },
-
+    {
+      path: "*",
+      loader: () => redirect("/"),
+    },
     { path: "*", errorElement: <ClientErrorPage /> },
   ]);
 

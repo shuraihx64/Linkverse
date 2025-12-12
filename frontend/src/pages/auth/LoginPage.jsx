@@ -10,17 +10,21 @@ import { AuthContext } from "../../contexts/authContext";
 import { useEffect } from "react";
 import { UserContext } from "../../contexts/UserContext";
 import gsap from "gsap";
+import backendUrl from "../../utils/backendUrl";
+import { IoEye, IoEyeOff } from "react-icons/io5";
 
 const LoginPage = () => {
   const parentDiv = useRef();
-  const [loginInfo, setLoginInfo] = useState({ username: "", password: "" });
+  const [loginInfo, setLoginInfo] = useState({ username: null, password: null });
   const { isOnline } = useContext(UserContext);
   const navigate = useNavigate();
   const { authUser, authDispatch } = useContext(AuthContext);
+  const [disableLogin, setDisableLogin] = useState(true);
+  const [showPass, setShowPass] = useState(false);
 
-  const { mutate, isLoading } = useMutation({
+  const { mutate: login, isPending } = useMutation({
     mutationFn: async (userData) => {
-      const res = await fetch("http://localhost:5000/auth/login", {
+      const res = await fetch(`${backendUrl}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(userData),
@@ -52,12 +56,18 @@ const LoginPage = () => {
     });
   }, []);
 
+  useEffect(() => {
+    setDisableLogin(Object.values(loginInfo).some((el) => !el));
+  }, [loginInfo]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!isOnline) return toast.error("No connection");
-    const formData = new FormData(e.target).entries();
-    mutate(Object.fromEntries(formData));
+    if (disableLogin) return toast.error("Invalid data");
+    login(loginInfo);
   };
+
+  const handleChange = (e) => setLoginInfo((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   return (
     <div className="w-full h-dvh flex justify-center items-center text-2xl" ref={parentDiv}>
@@ -66,14 +76,17 @@ const LoginPage = () => {
         <h1 className="text-5xl my-5">Linkverse</h1>
         <div className="input outline-none rounded-full w-sm h-max text-xl px-4 py-3">
           <FaUser />
-          <input type="text" name="username" placeholder="Username" required className="size-full" />
+          <input type="text" name="username" placeholder="Username" className="size-full" onChange={handleChange} />
         </div>
         <div className="input rounded-full outline-none w-sm h-max text-xl px-4 py-3">
           <RiLockPasswordFill />
-          <input type="password" name="password" placeholder="Password" title="Must be more than 8 characters, including number, lowercase letter, uppercase letter." required className="size-full" />
+          <input type={showPass ? "text" : "password"} name="password" placeholder="Password" className="size-full" onChange={handleChange} />
+          <span className="-ml-1" onClick={() => setShowPass((prev) => !prev)}>
+            {loginInfo?.password && (showPass ? <IoEyeOff className="cursor-pointer" /> : <IoEye className="cursor-pointer" />)}
+          </span>
         </div>
-        <button className="btn btn-primary rounded-full outline-none h-max text-xl px-5 py-2.5 my-2 font-medium tracking-wide" type="submit">
-          {isLoading ? <span className="loading loading-dots loading-lg"></span> : "Login"}
+        <button className="btn btn-primary rounded-full outline-none h-max text-xl px-5 py-2.5 my-2 font-medium tracking-wide disabled:opacity-50 disabled:cursor-not-allowed" type="submit" disabled={disableLogin || isPending}>
+          {isPending ? <span className="loading loading-dots loading-lg"></span> : "Login"}
         </button>
         <p className="text-lg -my-2.5">
           New to Linkverse?{" "}

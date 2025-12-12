@@ -14,28 +14,26 @@ const Navbar = memo(
     useEffect(() => {
       gsap.from(navBar.current, {
         duration: 1,
-        bottom: "-100%",
-        opacity: 0,
-        scale: 0,
+        scale: 0.8,
         ease: "power3.out",
       });
     }, []);
 
     const changeActiveTab = (e) => {
-      setTab(e.currentTarget.id);
+      setTab(e.currentTarget.dataset.id);
       navigate(e.currentTarget.dataset.path);
     };
 
     return (
       <div ref={navBar} className={`h-dvh flex flex-col max-md:flex-row justify-center items-center gap-15 text-3xl fixed z-999 w-[70px] border-0 border-gray-600 bg-black/60 max-md:h-[70px] max-md:bottom-3 max-md:justify-evenly max-md:gap-0 max-md:w-[60%] max-md:rounded-4xl max-md:left-[50%] max-md:-translate-x-[50%] max-md:px-3.5 backdrop-blur-[10px] shadow-[0_0_10px_0_white] lg:left-0 lg:top-0 lg:shadow-none lg:border lg:p-11`}>
-        <div className={`flex justify-center items-center rounded-full transition-all hover:scale-105  ${tab === "home" ? activeTabStyle : ""} max-md:w-[33%]`} id="home" onClick={changeActiveTab} data-path="/">
-          <GoHomeFill className="cursor-pointer" />
+        <div className={`flex justify-center items-center rounded-full transition-all hover:scale-105  ${tab === "home" ? activeTabStyle : ""} max-md:w-[33%]`}>
+          <GoHomeFill data-id="home" className="cursor-pointer" data-path="/" onClick={changeActiveTab} />
         </div>
-        <div className={`flex justify-center items-center rounded-full transition-all hover:scale-105 ${tab === "notifications" ? activeTabStyle : ""} max-md:w-[33%]`} id="notifications" onClick={changeActiveTab} data-path="/notifications">
-          <IoNotifications className="cursor-pointer hover:rotate-5" />
+        <div className={`flex justify-center items-center rounded-full transition-all hover:scale-105 ${tab === "notifications" ? activeTabStyle : ""} max-md:w-[33%]`}>
+          <IoNotifications data-id="notifications" className="cursor-pointer hover:rotate-5" data-path="/notifications" onClick={changeActiveTab} />
         </div>
-        <div className={`flex justify-center items-center rounded-full transition-all hover:scale-105 ${tab === "profile" ? activeTabStyle : ""} max-md:w-[33%]`} id="profile" onClick={changeActiveTab} data-path="/profile">
-          <RiAccountBoxFill className="cursor-pointer" />
+        <div className={`flex justify-center items-center rounded-full transition-all hover:scale-105 ${tab === "profile" ? activeTabStyle : ""} max-md:w-[33%]`}>
+          <RiAccountBoxFill data-id="profile" className="cursor-pointer" data-path="/profile" onClick={changeActiveTab} />
         </div>
       </div>
     );

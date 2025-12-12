@@ -11,6 +11,8 @@ import { UserContext } from "../../contexts/UserContext";
 import gsap from "gsap";
 import { isInvalidEmail, isInvalidUsername, isInvalidPassword } from "../../utils/validator";
 import { GoAlertFill } from "react-icons/go";
+import { IoEye, IoEyeOff } from "react-icons/io5";
+import backendUrl from "../../utils/backendUrl";
 
 const SignupPage = () => {
   const parentDiv = useRef();
@@ -19,6 +21,7 @@ const SignupPage = () => {
   const [signupInfo, setSignupInfo] = useState({ username: null, fullname: null, email: null, password: null });
   const [errorMsg, setErrorMsg] = useState({ username: null, fullname: null, email: null, password: null });
   const [disableSignup, setDisableSignup] = useState(true);
+  const [showPass, setShowPass] = useState(false);
 
   const navigate = useNavigate();
 
@@ -32,13 +35,13 @@ const SignupPage = () => {
   }, []);
 
   useEffect(() => {
-    setDisableSignup(Object.values(signupInfo).some((el) => !el) || Object.values(errorMsg).some((el) => !el));
+    setDisableSignup(Object.values(signupInfo).some((el) => !el) || Object.values(errorMsg).some((el) => el));
   }, [signupInfo, errorMsg]);
 
-  const { data, mutate, isLoading } = useMutation({
+  const { data, signup, isPending } = useMutation({
     mutationFn: async (newUserData) => {
       try {
-        const res = await fetch("http://localhost:5000/auth/signup", {
+        const res = await fetch(`${backendUrl}/auth/signup`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(newUserData),
@@ -60,23 +63,19 @@ const SignupPage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!isOnline) return toast.error("No connection");
-    mutate(signupInfo);
-  };
-
-  const handleChange = (e) => {
-    const key = e.target.name;
-    const val = e.target.value?.trim();
-    if (!val) setErrorMsg((prev) => ({ ...prev, [key]: null }));
-    setSignupInfo((prev) => ({ ...prev, [key]: val || null }));
+    if (disableSignup) return toast.error("Invalid data");
+    signup(signupInfo);
   };
 
   const validateInput = (e) => {
     const key = e.target.name;
+    const val = e.target.value?.trim();
     let errMsg;
-    if (key === "username") errMsg = isInvalidUsername(signupInfo?.username);
-    else if (key === "password") errMsg = isInvalidPassword(signupInfo?.password);
-    else if (key === "email") errMsg = isInvalidEmail(signupInfo?.email);
-    setErrorMsg((prev) => ({ ...prev, [e.target.name]: errMsg || null }));
+    if (key === "username") errMsg = isInvalidUsername(val);
+    else if (key === "password") errMsg = isInvalidPassword(val);
+    else if (key === "email") errMsg = isInvalidEmail(val);
+    setSignupInfo((prev) => ({ ...prev, [key]: val || null }));
+    setErrorMsg((prev) => ({ ...prev, [key]: errMsg || null }));
   };
 
   return (
@@ -86,25 +85,28 @@ const SignupPage = () => {
         <h1 className="text-5xl my-5">Linkverse</h1>
         <div className="input outline-none rounded-full w-sm h-max text-xl px-4 py-3">
           <FaUser />
-          <input type="text" name="username" placeholder="username" onBlur={validateInput} onChange={handleChange} className="size-full" />
+          <input type="text" name="username" placeholder="Username" onChange={validateInput} className="size-full" />
         </div>
         <ErrorMsgBar errorMsg={errorMsg?.username} />
         <div className="input rounded-full outline-none w-sm h-max text-xl px-4 py-3">
           <FaUser />
-          <input type="text" name="fullname" id="" placeholder="fullname" onBlur={validateInput} onChange={handleChange} className="size-full" />
+          <input type="text" name="fullname" id="" placeholder="Fullname" onChange={validateInput} className="size-full" />
         </div>
         <div className="input rounded-full outline-none w-sm h-max text-xl px-4 py-3">
           <MdEmail />
-          <input type="email" name="email" placeholder="email" onBlur={validateInput} onChange={handleChange} className="size-full" />
+          <input type="email" name="email" placeholder="Email" onChange={validateInput} className="size-full" />
         </div>
         <ErrorMsgBar errorMsg={errorMsg?.email} />
         <div className="input rounded-full outline-none w-sm h-max text-xl px-4 py-3">
           <RiLockPasswordFill />
-          <input type="password" name="password" placeholder="password" title="Must be more than 8 characters, including number, lowercase letter, uppercase letter" onBlur={validateInput} onChange={handleChange} className="size-full" />
+          <input type={showPass ? "text" : "password"} name="password" placeholder="Password" onChange={validateInput} className="size-full" />
+          <span className="-ml-1" onClick={() => setShowPass((prev) => !prev)}>
+            {signupInfo?.password && (showPass ? <IoEyeOff className="cursor-pointer" /> : <IoEye className="cursor-pointer" />)}
+          </span>
         </div>
         <ErrorMsgBar errorMsg={errorMsg?.password} />
-        <button className="btn btn-primary outline-none h-max text-xl px-5 py-2.5 my-2 font-medium tracking-wide disabled:opacity-50 disabled:cursor-not-allowed" type="submit" disabled={false}>
-          {isLoading ? <span className="loading loading-dots loading-lg"></span> : "Signup"}
+        <button className="btn btn-primary outline-none h-max text-xl px-5 py-2.5 my-2 font-medium tracking-wide disabled:opacity-50 disabled:cursor-not-allowed" type="submit" disabled={disableSignup || isPending}>
+          {isPending ? <span className="loading loading-dots loading-lg"></span> : "Signup"}
         </button>
         <p className="text-lg -my-2.5">
           Already have an account?{" "}
