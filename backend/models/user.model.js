@@ -6,21 +6,25 @@ const UserSchema = mongoose.Schema(
       type: String,
       required: true,
       unique: true,
+      trim: true,
     },
     fullname: {
       type: String,
       required: true,
+      trim: true,
     },
     email: {
       type: String,
       required: true,
       unique: true,
+      trim: true,
     },
     password: {
       type: String,
       required: true,
       minLength: 8,
       select: false,
+      trim: true,
     },
     followers: {
       type: [mongoose.Schema.Types.ObjectId],
@@ -35,18 +39,22 @@ const UserSchema = mongoose.Schema(
     profileImg: {
       type: String,
       default: "",
+      trim: true,
     },
     coverImg: {
       type: String,
       default: "",
+      trim: true,
     },
     bio: {
       type: String,
       default: "",
+      trim: true,
     },
     link: {
       type: String,
       default: "",
+      trim: true,
     },
     isVerified: {
       type: Boolean,
@@ -54,10 +62,11 @@ const UserSchema = mongoose.Schema(
     },
     verifyBefore: {
       type: Date,
-      index: {expires: 0},
+      index: { expires: 0 },
+      immutable: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true, strict: true }
 );
 
 const User = mongoose.model("User", UserSchema);

@@ -22,7 +22,7 @@ const NotificationSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true, strict: true }
 );
 
 const Notification = new mongoose.model("Notification", NotificationSchema);

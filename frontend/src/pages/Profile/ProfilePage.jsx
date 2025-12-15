@@ -1,4 +1,4 @@
-import { memo, useContext, useState, useRef, useEffect, useCallback } from "react";
+import { useContext, useState, useRef, useEffect, useCallback, useMemo } from "react";
 import Navbar from "../../components/common/Navbar.jsx";
 import { BiSolidMessageSquareEdit } from "react-icons/bi";
 import { TbLogout } from "react-icons/tb";
@@ -12,31 +12,35 @@ import toast from "react-hot-toast";
 import { CreatePost } from "../../components/CreatePost.jsx";
 import gsap from "gsap";
 import { useNavigate } from "react-router-dom";
+import { BiLink } from "react-icons/bi";
+import { BsTextParagraph } from "react-icons/bs";
+import { FaUser } from "react-icons/fa";
+import { RiLockPasswordFill } from "react-icons/ri";
+import { IoEye, IoEyeOff } from "react-icons/io5";
 
 const ProfilePage = () => {
   const navigate = useNavigate();
-  const profilePageDiv = useRef();
   const [temp, setTemp] = useState(null);
-  const [coverImg, setCoverImg] = useState("/cover3.jpg");
-  const [profileImg, setProfileImg] = useState("/avatars/boy1.png" ?? "/avatar-placeholder.png");
+  const [coverImg, setCoverImg] = useState(null);
+  const [coverImgPreview, setCoverImgPreview] = useState("/cover3.jpg");
+  const [isCoverImgLoaded, setIsCoverImgLoaded] = useState(false);
+  const [profileImg, setProfileImg] = useState(null);
+  const [profileImgPreview, setProfileImgPreview] = useState("/avatar-placeholder.png");
+  const [isProfileImgLoaded, setIsProfileImgLoaded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
-  const [confirmUpdateImg, setConfirmUpdateImg] = useState(false);
   const { tab, setTab, userPosts, setUserPosts, userInfo, setUserInfo, isOnline } = useContext(UserContext);
   const { authUser } = useContext(AuthContext);
-  const formRef = useRef();
-  const formBgRef = useRef();
 
   useEffect(() => {
-    gsap.from(profilePageDiv.current, {
+    gsap.from("#profile-page", {
       duration: 0.5,
       opacity: 0,
     });
   }, []);
 
   //----------Getting profile data-----------
-
-  const getProfile = useCallback(async () => {
+  const getProfile = async () => {
     let res = await fetch(`${backendUrl}/${authUser?.username}`, {
       method: "GET",
       credentials: "include",
@@ -44,7 +48,7 @@ const ProfilePage = () => {
     const json = await res.json();
     if (!res.ok) throw new Error(json.error);
     return json;
-  });
+  };
 
   const {
     data,
@@ -52,7 +56,7 @@ const ProfilePage = () => {
     isSuccess,
     isError,
     isFetching,
-    refetch: refetchUserPosts,
+    refetch: refetchProfileData,
   } = useQuery({
     queryKey: ["user", authUser?.username],
     queryFn: getProfile,
@@ -64,11 +68,11 @@ const ProfilePage = () => {
   useEffect(() => {
     if (data) {
       setUserPosts(data?.posts);
-      setUserInfo({ ...data, refetchUserPosts, posts: null });
+      setUserInfo({ ...data, refetchProfileData, posts: null });
     } else if (isError) {
       toast.error(error?.message, { id: "postError" });
     }
-  }, [data]);
+  }, [data, isError, refetchProfileData]);
 
   //---------------------Handling logout--------------------
   const { data: logoutData, mutate: logout } = useMutation({
@@ -80,34 +84,116 @@ const ProfilePage = () => {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      return json.message;
+      return json;
     },
     onSuccess: (data) => {
-      history.replaceState({}, "", "/auth/login");
-
       navigate("/auth/login", { replace: true });
-      toast.success(data);
+      toast.success(data.message);
     },
-    onError: (err) => toast.error(err),
+    onError: (err) => toast.error(err.message),
   });
-  //--------------------------------------------------------
 
-  const ConfirmModal = memo(() => {
+  //-------------Handling profile info update-----------------
+  const {
+    mutate: updateProfile,
+    isPending: isUpdatingProfile,
+    isSuccess: isProfileUpdated,
+  } = useMutation({
+    mutationFn: async (data) => {
+      const res = await fetch(`${backendUrl}/${userInfo?.username}/update-profile`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error);
+      return json;
+    },
+    onSuccess: (data) => {
+      toast.success(data.message);
+      refetchProfileData();
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  //-------------------------Handling profile image update-----------------------------
+  const {
+    mutate: updateProfileImage,
+    isPending: isUpdatingProfileImage,
+    isSuccess: isProfileImageUpdated,
+  } = useMutation({
+    mutationFn: async (data) => {
+      const res = await fetch(`${backendUrl}/${userInfo?.username}/update-profile`, {
+        method: "PATCH",
+        credentials: "include",
+        body: data,
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error);
+      return json;
+    },
+    onSuccess: () => {
+      refetchProfileData();
+      setProfileImg(null);
+      setCoverImg(null);
+    },
+  });
+
+  //-------------------Confirm Modal---------------------
+  const ConfirmModal = () => {
+    useEffect(() => {
+      if (isConfirmModalOpen) {
+        gsap.from(".confirm-modal", {
+          duration: 0.3,
+          opacity: 0,
+          scale: 0.5,
+        });
+        gsap.from(".confirm-modal-bg", {
+          duration: 0.3,
+          opacity: 0,
+        });
+      }
+    }, []);
+
+    const closeConfirmModal = () => {
+      temp.id === "profileImg" ? setProfileImgPreview(temp.value) : setCoverImgPreview(temp.value);
+      gsap.to(".confirm-modal", {
+        duration: 0.3,
+        opacity: 0,
+        scale: 0.5,
+      });
+      gsap.to(".confirm-modal-bg", {
+        duration: 0.3,
+        opacity: 0,
+        onComplete: () => setIsConfirmModalOpen(false),
+      });
+    };
+
+    const updateImage = useCallback(() => {
+      if (!isOnline) return toast.error("No connection");
+      const formData = new FormData();
+      profileImg && formData.append("profileImg", profileImg);
+      coverImg && formData.append("coverImg", coverImg);
+      toast.promise(updateProfileImage(formData), {
+        loading: "Posting...",
+        success: (data) => {
+          <b>{data.message}</b>;
+        },
+        error: (err) => <b>{err.message}</b>,
+      });
+    }, [isOnline, profileImg, coverImg, updateProfileImage]);
+
     return (
       isConfirmModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
-          <div className="bg-black max-md:w-[90vw] rounded-2xl flex gap-5 items-center justify-center p-5 flex-col border  border-gray-700">
+        <div className="confirm-modal-bg z-400 fixed inset-0 bg-black/50 flex justify-center items-center">
+          <div className="confirm-modal bg-black max-md:w-[90vw] rounded-2xl flex gap-5 items-center justify-center p-5 flex-col border border-gray-700">
             <p className="text-xl">Confirm Update?</p>
             <div>
-              <button className="btn btn-primary mr-5" onClick={() => setConfirmUpdateImg(true)}>
+              <button className="btn btn-primary mr-5" onClick={updateImage}>
                 Update
               </button>
-              <button
-                className="btn btn-primary bg-black text-white border-gray-600"
-                onClick={() => {
-                  temp.id === "profileImg" ? setProfileImg(temp.value) : setCoverImg(temp.value);
-                  setIsConfirmModalOpen(false);
-                }}>
+              <button className="btn btn-primary bg-black text-white border-gray-600" onClick={closeConfirmModal}>
                 Cancel
               </button>
             </div>
@@ -115,41 +201,169 @@ const ProfilePage = () => {
         </div>
       )
     );
-  });
-  //-----------------------------------------
+  };
+
+  //-------------------Edit Profile Modal--------------------
+  const EditProfileModal = () => {
+    const [updatedProfileInfo, setUpdatedProfileInfo] = useState({ username: "", fullname: "", bio: "", link: "", currentPassword: "", newPassword: "", confirmNewPassword: "" });
+
+    useEffect(() => {
+      if (isModalOpen) {
+        gsap.from("#profile-update-form", {
+          duration: 0.3,
+          opacity: 0,
+          scale: 0.5,
+        });
+        gsap.from("#profile-update-form-bg", {
+          duration: 0.3,
+          opacity: 0,
+        });
+      }
+    }, []);
+
+    useEffect(() => {
+      if (isProfileUpdated) {
+        setUpdatedProfileInfo({ username: "", fullname: "", bio: "", link: "", currentPassword: "", newPassword: "", confirmNewPassword: "" });
+      }
+    }, [isProfileUpdated]);
+
+    const handleSubmit = useCallback(
+      (e) => {
+        e.preventDefault();
+        if (!isOnline) return toast.error("No connection");
+        updateProfile(updatedProfileInfo);
+      },
+      [isOnline, updatedProfileInfo]
+    );
+
+    const handleChange = useCallback((e) => {
+      setUpdatedProfileInfo((prev) => ({ ...prev, [e.target.id]: e.target.value }));
+    }, []);
+
+    const closeModal = useCallback(() => {
+      gsap.to("#profile-update-form", {
+        duration: 0.3,
+        opacity: 0,
+        ease: "power1.in",
+      });
+      gsap.to("#profile-update-form-bg", {
+        duration: 0.3,
+        opacity: 0,
+        scale: 0.5,
+        onComplete: () => setIsModalOpen(false),
+      });
+    }, []);
+
+    // const disableSubmit = () => {
+    //   if (updatedProfileInfo.currentPassword) {
+    //     if (updatedProfileInfo.newPassword === updatedProfileInfo.confirmNewPassword) return true;
+    //   }
+    // };
+
+    return (
+      isModalOpen && (
+        <div id="profile-update-form-bg" className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center">
+          <form id="profile-update-form" className="max-md:w-[80vw] h-max bg-black border-2 border-white/20 rounded-xl px-5 pt-7 pb-5" onSubmit={handleSubmit}>
+            <h1 className="text-center text-xl">Edit Profile</h1>
+            <div id="username-field">
+              <label htmlFor="username" className="flex items-center gap-1 mb-2 pl-2">
+                <FaUser />
+                User name
+              </label>
+              <input type="text" name="username" id="username" value={updatedProfileInfo?.username} placeholder="Your username" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" onChange={handleChange} />
+            </div>
+            <div id="fullname-field">
+              <label htmlFor="fullname" className="flex items-center gap-1 mb-2 pl-2">
+                <FaUser />
+                Full name
+              </label>
+              <input type="text" name="fullname" id="fullname" value={updatedProfileInfo?.fullname} placeholder="Your fullname" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" onChange={handleChange} />
+            </div>
+            <div id="bio-field">
+              <label htmlFor="bio" className="flex items-center gap-1 mb-2 pl-2">
+                <BsTextParagraph />
+                Bio
+              </label>
+              <textarea
+                id="bio"
+                maxLength={50}
+                value={updatedProfileInfo?.bio}
+                placeholder="Tell about yourself"
+                className="w-full outline-none border-none bg-gray-900 resize-none overflow-hidden rounded-lg px-3 py-2 text-sm"
+                onInput={(e) => {
+                  e.target.style.height = "auto";
+                  e.target.style.height = `${e.target.scrollHeight}px`;
+                }}
+                onChange={handleChange}
+              />
+            </div>
+            <div id="link-field">
+              <label htmlFor="link" className="flex items-center gap-1 mb-2 pl-2">
+                <BiLink />
+                Link
+              </label>
+              <input type="text" name="link" id="link" value={updatedProfileInfo?.link} placeholder="eg: https://example.com/your-account" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" onChange={handleChange} />
+            </div>
+            <hr className="text-gray-600 my-5 rounded-full" />
+            <div id="fullname-field">
+              <label htmlFor="currentPassword" className="flex items-center gap-1 mb-2 pl-2">
+                <RiLockPasswordFill />
+                Change password
+              </label>
+              <input type="password" name="currentPassword" id="currentPassword" value={updatedProfileInfo?.currentPassword} placeholder="Current password" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" onChange={handleChange} />
+              <input type="password" name="newPassword" id="newPassword" value={updatedProfileInfo?.newPassword} placeholder="New password" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" onChange={handleChange} />
+              <input type="password" name="confirmNewPassword" id="confirmNewPassword" value={updatedProfileInfo?.confirmNewPassword} placeholder="Confirm New password" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" onChange={handleChange} />
+            </div>
+            <div className="flex justify-center gap-10 mt-3">
+              <button type="reset" className="border-white border px-4 py-1 rounded-full cursor-pointer" onClick={closeModal}>
+                close
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={isUpdatingProfile}>
+                {isUpdatingProfile ? <span className="loading loading-spinner loading-lg">Updating</span> : "Update info"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )
+    );
+  };
+  //-------------------------------------------------
 
   const handleImgChange = (e) => {
     setIsConfirmModalOpen(true);
-    const media = URL.createObjectURL(e.target.files[0] || "");
-    if (e.target.id === "profile-img") {
-      setTemp({ id: "profileImg", value: profileImg });
+    const media = e.target.files[0];
+    if (e.target.id === "profileImg") {
       setProfileImg(media);
-    } else {
-      setTemp({ id: "coverImg", value: coverImg });
+      setTemp({ id: "profileImg", value: profileImgPreview });
+      setProfileImgPreview(URL.createObjectURL(media));
+    } else if (e.target.id === "coverImg") {
       setCoverImg(media);
+      setTemp({ id: "coverImg", value: coverImgPreview });
+      setCoverImgPreview(URL.createObjectURL(media));
     }
   };
 
-  // if (isFetching)
-  //   return (
-  //     <div className="flex justify-center items-center p-10 h-dvh">
-  //       <div className="flex max-md:w-full flex-col gap-4">
-  //         <div className="flex items-center gap-4">
-  //           <div className="skeleton h-16 w-16 shrink-0 rounded-full"></div>
-  //           <div className="flex flex-col gap-4">
-  //             <div className="skeleton h-4 w-20"></div>
-  //             <div className="skeleton h-4 w-28"></div>
-  //           </div>
-  //         </div>
-  //         <div className="skeleton h-100 w-full rounded-2xl"></div>
-  //       </div>
-  //     </div>
-  //   );
+  if (isFetching)
+    return (
+      <div className="flex justify-center items-center p-10 h-dvh">
+        <div className="flex max-md:w-full flex-col gap-4">
+          <div className="flex items-center gap-4">
+            <div className="skeleton h-16 w-16 shrink-0 rounded-full"></div>
+            <div className="flex flex-col gap-4">
+              <div className="skeleton h-4 w-20"></div>
+              <div className="skeleton h-4 w-28"></div>
+            </div>
+          </div>
+          <div className="skeleton h-100 w-full rounded-2xl"></div>
+        </div>
+      </div>
+    );
+
   return (
-    <div ref={profilePageDiv}>
+    <div id="profile-page">
       <div className="hidden">
-        <input id="cover-img" type="file" accept=".png,.jpeg" className="hidden" onChange={handleImgChange} />
-        <input id="profile-img" type="file" accept=".png,.jpeg" className="hidden" onChange={handleImgChange} />
+        <input id="coverImg" type="file" accept=".png,.jpeg" className="hidden" onChange={handleImgChange} />
+        <input id="profileImg" type="file" accept=".png,.jpeg" className="hidden" onChange={handleImgChange} />
       </div>
       <div className="flex flex-col items-center px-5 pb-25 gap-5 w-full lg:px-[25vw] transition-all">
         <header className="-mt-5 py-4 sticky top-0 z-500 text-2xl flex justify-between items-center bg-black w-full border-b border-b-gray-600">
@@ -158,19 +372,18 @@ const ProfilePage = () => {
         </header>
         <div className="w-full">
           {/* Cover image */}
-          <div className="relative w-full">
-            <img src={coverImg} className="rounded-b-2xl w-full h-full object-cover aspect-3/1" alt="cover image" />
-            <label htmlFor="cover-img">
+          <div className={`relative w-full`}>
+            <img src={data.coverImg || "cover.png"} className="rounded-b-2xl w-full h-full object-cover aspect-3/1" alt="cover image" />
+            <label htmlFor="coverImg">
               <BiSolidMessageSquareEdit className="text-4xl absolute bottom-3 right-3 cursor-pointer" />
             </label>
           </div>
-
           {/* Profile info */}
           <div className="w-full h-42 relative flex gap-10 p-4 max-md:gap-0">
             {/* Profile image */}
-            <div id="dp" className="w-50 h-50">
-              <img src={profileImg || "avatar-placeholder.png"} alt="profile image" className="w-50 h-50 aspect-square object-cover rounded-full absolute -top-10 max-md:w-40 max-md:h-40 max-md:-top-5" />
-              <label htmlFor="profile-img">
+            <div id="dp" className={`w-50 h-50`}>
+              <img src={data?.profileImg || "/avatar-placeholder.png"} alt="profile image" className="w-50 h-50 aspect-square object-cover rounded-full absolute -top-10 max-md:w-40 max-md:h-40 max-md:-top-5" />
+              <label htmlFor="profileImg">
                 <BiSolidMessageSquareEdit className="text-4xl cursor-pointer -ml-5 absolute left-45 top-30 max-md:top-25 max-md:left-40" />
               </label>
             </div>
@@ -179,8 +392,8 @@ const ProfilePage = () => {
               <h1 className="text-2xl max-md:text-xl">{userInfo?.fullname || "Your fullname"}</h1>
               <h2 className="text-lg text-gray-400">@{userInfo?.username || "Your username"}</h2>
               <div className="text-md mt-1.5 flex gap-x-5">
-                <p>{userInfo?.followers?.length} followers</p>
-                <p>{userInfo?.following?.length} following</p>
+                <p>{userInfo?.followers?.length ?? "N/A"} followers</p>
+                <p>{userInfo?.following?.length ?? "N/A"} following</p>
               </div>
             </div>
           </div>
@@ -193,13 +406,11 @@ const ProfilePage = () => {
             </button>{" "}
           </div>
         </div>
-        <EditProfileModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} formRef={formRef} formBgRef={formBgRef} userInfo={userInfo} />
+        <EditProfileModal />
         <ConfirmModal />
-        <CreatePost refetchUserPosts={refetchUserPosts} tab={"profile"} />
-        <h2 className="text-xl">Posted by you</h2>
-        {userPosts?.map((post) => (
-          <Post key={post._id} postData={post} refetchUserPosts={refetchUserPosts} />
-        ))}
+        <CreatePost refetchProfileData={refetchProfileData} tab={"profile"} />
+        {userPosts.length ? <h2 className="text-xl">Posted by you</h2> : <h2 className="text-xl mt-10">You haven't posted anything yet</h2>}
+        {userPosts.length ? userPosts?.map((post) => <Post key={post._id} postData={post} refetchProfileData={refetchProfileData} />) : null}
       </div>
       <Navbar tab={tab} setTab={setTab} />
     </div>
@@ -207,114 +418,3 @@ const ProfilePage = () => {
 };
 
 export default ProfilePage;
-
-const EditProfileModal = memo(({ isModalOpen, setIsModalOpen, formRef, formBgRef, userInfo }) => {
-  useEffect(() => {
-    if (isModalOpen) {
-      gsap.from(formRef?.current, {
-        duration: 0.3,
-        opacity: 0,
-        scale: 0.5,
-      });
-      gsap.from(formBgRef.current, {
-        duration: 0.3,
-        opacity: 0,
-      });
-    }
-  }, [isModalOpen]);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!isOnline) return toast.error("No connection");
-    const formData = new FormData(e.target);
-    mutate(Object.fromEntries(formData.entries()));
-  };
-
-  const closeDialog = () => {
-    gsap.to(formBgRef?.current, {
-      duration: 0.3,
-      opacity: 0,
-      ease: "power1.in",
-      onComplete: () => setIsModalOpen(false),
-    });
-    gsap.to(formRef?.current, {
-      duration: 0.3,
-      opacity: 0,
-      scale: 0.5,
-    });
-  };
-
-  const [{ currentPassword, newPassword }, setPassword] = useState({ currentPassword: null, newPassword: null });
-  return (
-    isModalOpen && (
-      <div ref={formBgRef} className="fixed top-0 left-0 right-0 bottom-0 bg-black/50 backdrop-blur-sm flex justify-center items-center">
-        <form ref={formRef} action="" className="max-md:w-[80vw] h-max bg-black border-2 border-white/20 rounded-xl px-5 pt-7 pb-5" onSubmit={handleSubmit}>
-          <h1 className="text-center text-xl">Edit Profile</h1>
-          <div id="username-field">
-            <label htmlFor="username" className="block mb-2 pl-2">
-              User name
-            </label>
-            <input type="text" name="username" id="username" placeholder={userInfo?.username} className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
-          </div>
-          <div id="fullname-field">
-            <label htmlFor="fullname" className="block mb-2 pl-2">
-              Full name
-            </label>
-            <input type="text" name="fullname" id="fullname" placeholder={userInfo?.fullname} className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
-          </div>
-          <div id="bio-field">
-            <label htmlFor="bio" className="block mb-2 pl-2">
-              Bio
-            </label>
-            <textarea
-              rows={1}
-              placeholder={userInfo?.bio || "Describe yourself"}
-              className="w-full outline-none border-none bg-gray-900 resize-none overflow-hidden rounded-lg px-3 py-2 text-sm"
-              onInput={(e) => {
-                e.target.style.height = "auto";
-                e.target.style.height = `${e.target.scrollHeight}px`;
-              }}
-            />
-          </div>
-          <hr className="text-gray-600 my-5 rounded-full" />
-          <div id="fullname-field">
-            <label htmlFor="current-password" className="block mb-2 pl-2">
-              Change password
-            </label>
-            <input type="password" name="current-password" id="current-password" placeholder="Current password" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
-            <input type="password" name="new-password" id="new-password" placeholder="New password" className="input rounded-lg w-full mb-3 bg-gray-900 border-none" />
-          </div>
-          <div className="flex justify-center gap-10 mt-3">
-            <button type="reset" className="border-white border px-4 py-1 rounded-full cursor-pointer" onClick={closeDialog}>
-              close
-            </button>
-            <button type="submit" className="btn btn-primary" onClick={closeDialog}>
-              Update info
-            </button>
-          </div>
-        </form>
-      </div>
-    )
-  );
-});
-
-const ConfirmModal = memo(({ isConfirmModalOpen, setIsConfirmModalOpen }) => {
-  const [confirmUpdate, setConfirmUpdate] = useState(false);
-  return (
-    isConfirmModalOpen && (
-      <div className="fixed inset-0 bg-black/50 flex justify-center items-center">
-        <div className="bg-black max-md:w-[90vw] rounded-2xl flex gap-5 items-center justify-center p-5 flex-col border  border-gray-700">
-          <p className="text-xl">Confirm Update?</p>
-          <div>
-            <button className="btn btn-primary mr-5" onClick={() => setConfirmUpdate(true)}>
-              Update
-            </button>
-            <button className="btn btn-primary bg-black text-white border-gray-600" onClick={() => setIsConfirmModalOpen(false)}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      </div>
-    )
-  );
-});

@@ -10,6 +10,7 @@ const TokenSchema = mongoose.Schema({
     type: String,
     required: true,
     unique: true,
+    trim: true,
   },
   createdAt: {
     type: Date,

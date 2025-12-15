@@ -54,15 +54,3 @@ const AppRouter = () => {
 };
 
 export default AppRouter;
-
-// const verifyUser = async () => {
-//   if (authUser) return;
-//   const res = await fetch(`${backendUrl}/auth/user`, {
-//     method: "GET",
-//     credentials: "include",
-//   });
-//   console.log(5);
-
-//   if (!res.ok) throw redirect("/auth/login");
-//   return await res.json();
-// };

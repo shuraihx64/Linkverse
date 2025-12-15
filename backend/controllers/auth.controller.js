@@ -76,11 +76,11 @@ const logout = async (req, res) => {
 //getme
 const getMe = async (req, res) => {
   try {
-    const user = await User.findOne({ _id: req.user._id }).lean();
+    const user = await User.findOne({ _id: req.user._id });
     if (!user) return res.status(401).json({ error: "Accound not found" });
-    const postsToShow = await Post.find({ username: { $ne: user.username } })
-      .lean()
-      .sort({ createdAt: -1 });
+    const postsToShow = await Post.find({ userId: { $ne: user._id } })
+      .sort({ createdAt: -1 })
+      .populate("userId", "username");
     res.status(200).json({ userId: user._id, username: user.username, fullname: user.fullname, email: user.email, postsToShow, following: user.following });
   } catch (error) {
     console.log(error.message);

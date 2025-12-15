@@ -8,7 +8,7 @@ const router = express.Router();
 router.get("/:username", protectRoute, getProfile);
 router.post("/follow/:username", protectRoute, followUnfollowUser);
 router.get("/suggested", protectRoute, getSuggestedUsers);
-router.put("/:username/update-profile", protectRoute, updateProfile);
+router.patch("/:username/update-profile", protectRoute, updateProfile);
 router.use("/:username/posts", protectRoute, postRoute);
 
 export default router;

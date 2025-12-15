@@ -20,8 +20,6 @@ const followOrUnfollow = async (username) => {
   const res = await fetch(`${backendUrl}/follow/${username}`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({}),
   });
   const json = await res.json();
   if (!res.ok) throw new Error(json?.error);
@@ -37,7 +35,7 @@ const deleteUserPost = async (postId, username) => {
   return await res.json();
 };
 
-const Post = ({ postData: { _id: postId, userId, username, text, img, likes, comments, createdAt }, refetchUserPosts }) => {
+const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, createdAt }, refetchProfileData }) => {
   const { tab } = useContext(UserContext);
   const { authUser } = useContext(AuthContext);
   const { data, mutate: followOrUnfollowUser } = useMutation({
@@ -64,11 +62,11 @@ const Post = ({ postData: { _id: postId, userId, username, text, img, likes, com
     }
   });
 
-  // useEffect(() => {
-  //   if (userInfo.following) {
-  //     setIsFollowingPostAuthor(userInfo.following.includes(userId) ? true : false);
-  //   }
-  // }, [userInfo]);
+  useEffect(() => {
+    if (userInfo.following) {
+      setIsFollowingPostAuthor(userInfo.following.includes(userId) ? true : false);
+    }
+  }, [userInfo]);
 
   useEffect(() => {
     if (isPostImgClicked) {
@@ -86,7 +84,7 @@ const Post = ({ postData: { _id: postId, userId, username, text, img, likes, com
     if (e.target.id === "postImgPreview") setIsPostImgClicked(false);
   };
   return (
-    <div className="flex flex-col gap-10 border w-full rounded-2xl p-8 border-solid border-gray-600">
+    <div className="post-div flex flex-col gap-10 border w-full rounded-2xl p-8 border-solid border-gray-600">
       {isPostImgClicked && (
         <div id="postImgPreview" className="fixed z-1000 inset-0 bg-black/50 backdrop-blur-[10px] flex flex-col justify-center items-center p-5 h-screen" onClick={closeImgPreview}>
           <img src={imgPreview} alt="" className="rounded-xl lg:max-w-[50vw] max-md:w-[90vw] max-h-[90dvh]" />
@@ -97,17 +95,19 @@ const Post = ({ postData: { _id: postId, userId, username, text, img, likes, com
           <img src={avatar01} alt="profile image" className="w-12 h-12 rounded-full cursor-pointer" />
           <div>
             <p className="text-lg font-semibold cursor-pointer">
-              {username} {tab === "profile" && "(You)"}
+              {userId?.username || "Unknown"} {tab === "profile" && "(You)"}
             </p>
             <p className="text-sm">{formatDistanceToNow(createdAt, { addSuffix: true, includeSeconds: true })}</p>
           </div>
         </div>
         {tab === "home" ? (
-          <button className="btn btn-primary" onClick={followOrUnfollowUser}>
-            {isFollowingPostAuthor ? <RiUserFollowFill className="text-lg" /> : "Follow"}
-          </button>
+          userId?.username && (
+            <button className="btn btn-primary" onClick={followOrUnfollowUser}>
+              {isFollowingPostAuthor ? <RiUserFollowFill className="text-lg" /> : "Follow"}
+            </button>
+          )
         ) : (
-          <div className="text-white text-2xl">{isDeleteCliked ? <DeleteConfirm postId={postId} username={username} setIsDeleteClicked={setIsDeleteClicked} refetchUserPosts={refetchUserPosts} /> : <MdDelete onClick={() => setIsDeleteClicked(true)} className="cursor-pointer" />}</div>
+          <div className="text-white text-2xl">{isDeleteCliked ? <DeleteConfirm postId={postId} username={username} setIsDeleteClicked={setIsDeleteClicked} refetchProfileData={refetchProfileData} /> : <MdDelete onClick={() => setIsDeleteClicked(true)} className="cursor-pointer" />}</div>
         )}
       </div>
       {text && (
@@ -193,7 +193,7 @@ const CommentBlock = memo(
 );
 
 const DeleteConfirm = memo(
-  ({ postId, username, setIsDeleteClicked, refetchUserPosts }) => {
+  ({ postId, username, setIsDeleteClicked, refetchProfileData }) => {
     const {
       mutateAsync: deletePost,
       data,
@@ -205,7 +205,7 @@ const DeleteConfirm = memo(
       onSuccess: () => {
         setIsDeletionConfirmed(true);
         setIsDeleteClicked(false);
-        refetchUserPosts();
+        refetchProfileData();
       },
     });
     const handleClick = () => {

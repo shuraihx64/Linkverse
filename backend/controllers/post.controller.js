@@ -4,18 +4,18 @@ import streamifier from "streamifier";
 
 const createPost = async (req, res) => {
   try {
-    const username = req.user.username;
-    if (!username) {
+    const _id = req.user._id;
+    if (!_id) {
       return res.status(401).json({ error: "Unauthorized" });
     }
     const { postText } = req.body;
-    const postMedia = req.file;
+    const postMedia = req.files.postMedia[0];
     if (!postText && !postMedia) return res.status(400).json({ error: "Text or media is required" });
 
     let cldRes;
     if (postMedia) {
       const b64 = Buffer.from(postMedia.buffer).toString("base64");
-      const dataURI = "data:" + req.file.mimetype + ";base64," + b64;
+      const dataURI = "data:" + postMedia.mimetype + ";base64," + b64;
       cldRes = await cloudinary.uploader.upload(dataURI, {
         folder: "Post_Images",
         resource_type: "auto",
@@ -23,7 +23,7 @@ const createPost = async (req, res) => {
       });
     }
 
-    const newPost = await Post.create({ userId: req.user._id, username, text: postText || "", img: cldRes.secure_url || "" });
+    const newPost = await Post.create({ userId: _id, text: postText || "", img: cldRes.secure_url || "" });
     if (!newPost) return res.status(500).json({ error: "Unable to create post in server" });
     res.status(201).json({ message: "Posted" });
   } catch (error) {
@@ -35,12 +35,8 @@ const createPost = async (req, res) => {
 const deletePost = async (req, res) => {
   try {
     const _id = req.user._id;
-    if (!_id) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
+    if (!_id) return res.status(401).json({ error: "Unauthorized" });
     const postId = req.params.postId;
-    console.log(postId);
-
     if (!postId) return res.status(404).json({ error: "Post not found in server" });
     const deletedPost = await Post.findByIdAndDelete(postId);
     if (!deletedPost) return res.status(404).json({ error: "Post not found in server" });

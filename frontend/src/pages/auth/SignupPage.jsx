@@ -38,7 +38,11 @@ const SignupPage = () => {
     setDisableSignup(Object.values(signupInfo).some((el) => !el) || Object.values(errorMsg).some((el) => el));
   }, [signupInfo, errorMsg]);
 
-  const { data, signup, isPending } = useMutation({
+  const {
+    data,
+    mutate: signup,
+    isPending,
+  } = useMutation({
     mutationFn: async (newUserData) => {
       try {
         const res = await fetch(`${backendUrl}/auth/signup`, {

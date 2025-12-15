@@ -6,7 +6,6 @@ import Posts from "./Posts";
 import { UserContext } from "../../contexts/UserContext";
 import { AuthContext } from "../../contexts/authContext";
 import toast from "react-hot-toast";
-
 import { useLocation, useNavigate } from "react-router-dom";
 import { memo } from "react";
 import gsap from "gsap";
@@ -22,6 +21,13 @@ const HomePage = memo(
       gsap.from(homePageDiv.current, {
         duration: 0.5,
         opacity: 0,
+      });
+      gsap.from(".post-div", {
+        y: 100,
+        opacity: 0,
+        scale: 0.9,
+        duration: 0.7,
+        stagger: 0.2,
       });
     }, []);
 

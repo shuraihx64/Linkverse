@@ -29,7 +29,7 @@ app.use(cookieParser(process.env.COOKIE_SECRET));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/auth", authRoute);
-app.use("/", upload.single("postMedia"), userRoute);
+app.use("/", upload.fields([{ name: "postMedia" }, { name: "profileImg" }, { name: "coverImg" }]), userRoute);
 
 // error handling middleware
 app.use(errorHandler);
