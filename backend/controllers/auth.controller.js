@@ -24,7 +24,7 @@ const signup = async (req, res) => {
       return res.status(409).json({ error: "Password must be at least 8 characters long" });
     }
     const hashedPass = await bcrypt.hash(password, 10);
-    const newUser = await User.create({ username, fullname, email, password: hashedPass, verifyBefore: new Date(Date.now() + 3600 * 1000) });
+    const newUser = await User.create({ username, fullname, email, password: hashedPass });
     if (!newUser) {
       return res.status(400).json({ error: "Unable to create your account. Please try again" });
     }
@@ -130,15 +130,12 @@ const verifyEmail = async (req, res) => {
     const username = req.params.username;
     const tokenString = req.params.tokenString;
     const user = await User.findOne({ username });
-    if (!user || user.isVerified) {
-      return res.status(404).json({ error: "Token expired" });
-    }
+    if (!user || user.isVerified) return res.status(404).json({ error: "Token expired" });
     const validToken = await Token.findOne({ userId: user._id, tokenString });
-    if (!validToken) {
-      return res.status(404).json({ error: "Invalid token" });
-    }
-    await user.updateOne({ isVerified: true, $unset: { verifyBefore: "" } });
-    await User.collection.dropIndex("expiresIn_1");
+    if (!validToken) return res.status(404).json({ error: "Invalid token" });
+    user.isVerified = true;
+    user.verifyBefore = null;
+    await user.save();
     await validToken.deleteOne();
     console.log("Email verification successful for", username);
     res.status(200).json({ message: "Email verification successful" });

@@ -39,7 +39,7 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
   const { tab } = useContext(UserContext);
   const { authUser } = useContext(AuthContext);
   const { data, mutate: followOrUnfollowUser } = useMutation({
-    mutationFn: () => followOrUnfollow(username),
+    mutationFn: () => followOrUnfollow(userId.username),
     onSuccess: (data) => {
       toast.success(data.message);
       setIsFollowingPostAuthor(data.message === "Following" ? true : false);
@@ -58,23 +58,23 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
   const { userInfo } = useContext(UserContext);
   const [isFollowingPostAuthor, setIsFollowingPostAuthor] = useState(() => {
     if (authUser?.following) {
-      return authUser.following?.includes(userId) ? true : false;
+      return authUser.following?.includes(userId?._id) ? true : false;
     }
   });
 
   useEffect(() => {
-    if (userInfo.following) {
-      setIsFollowingPostAuthor(userInfo.following.includes(userId) ? true : false);
+    if (userInfo?.following) {
+      setIsFollowingPostAuthor(userInfo.following.includes(userId?._id) ? true : false);
     }
   }, [userInfo]);
 
-  useEffect(() => {
-    if (isPostImgClicked) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-  }, [isPostImgClicked]);
+  // useEffect(() => {
+  //   if (isPostImgClicked) {
+  //     document.body.style.overflow = "hidden";
+  //   } else {
+  //     document.body.style.overflow = "";
+  //   }
+  // }, [isPostImgClicked]);
 
   const openImgPreview = (e) => {
     setImgPreview(e.target.src);
@@ -86,7 +86,7 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
   return (
     <div className="post-div flex flex-col gap-10 border w-full rounded-2xl p-8 border-solid border-gray-600">
       {isPostImgClicked && (
-        <div id="postImgPreview" className="fixed z-1000 inset-0 bg-black/50 backdrop-blur-[10px] flex flex-col justify-center items-center p-5 h-screen" onClick={closeImgPreview}>
+        <div id="postImgPreview" className="fixed z-1001 inset-0 bg-black/50 backdrop-blur-[10px] flex flex-col justify-center items-center p-5 w-full h-screen" onClick={closeImgPreview}>
           <img src={imgPreview} alt="" className="rounded-xl lg:max-w-[50vw] max-md:w-[90vw] max-h-[90dvh]" />
         </div>
       )}
@@ -107,7 +107,7 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
             </button>
           )
         ) : (
-          <div className="text-white text-2xl">{isDeleteCliked ? <DeleteConfirm postId={postId} username={username} setIsDeleteClicked={setIsDeleteClicked} refetchProfileData={refetchProfileData} /> : <MdDelete onClick={() => setIsDeleteClicked(true)} className="cursor-pointer" />}</div>
+          <div className="text-white text-2xl">{isDeleteCliked ? <DeleteConfirm postId={postId} username={userId?.username} setIsDeleteClicked={setIsDeleteClicked} refetchProfileData={refetchProfileData} /> : <MdDelete onClick={() => setIsDeleteClicked(true)} className="cursor-pointer" />}</div>
         )}
       </div>
       {text && (

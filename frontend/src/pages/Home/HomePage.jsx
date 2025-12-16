@@ -23,11 +23,11 @@ const HomePage = memo(
         opacity: 0,
       });
       gsap.from(".post-div", {
-        y: 100,
-        opacity: 0,
-        scale: 0.9,
-        duration: 0.7,
-        stagger: 0.2,
+        // y: 100,
+        // opacity: 0,
+        // scale: 0.9,
+        // duration: 0.7,
+        // stagger: 0.2,
       });
     }, []);
 

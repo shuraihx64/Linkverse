@@ -2,9 +2,9 @@ import express from "express";
 import { createPost, getPosts, deletePost } from "../controllers/post.controller.js";
 import protectRoute from "../middleware/protectRoute.js";
 
-const postRoute = express.Router({ mergeParams: true });
+const postRoutes = express.Router({ mergeParams: true });
 
-postRoute.post("/create", protectRoute, createPost);
-postRoute.delete("/delete/:postId", protectRoute, deletePost);
+postRoutes.post("/create", protectRoute, createPost);
+postRoutes.delete("/delete/:postId", protectRoute, deletePost);
 
-export default postRoute;
+export default postRoutes;

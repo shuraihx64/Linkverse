@@ -62,8 +62,8 @@ const UserSchema = mongoose.Schema(
     },
     verifyBefore: {
       type: Date,
+      default: () => new Date(Date.now() + 60 * 60 * 1000),
       index: { expires: 0 },
-      immutable: true,
     },
   },
   { timestamps: true, strict: true }

@@ -1,7 +1,8 @@
 import express from "express";
 import dotenv from "dotenv";
-import authRoute from "./routes/auth.route.js";
-import userRoute from "./routes/user.route.js";
+import authRoutes from "./routes/auth.route.js";
+import userRoutes from "./routes/user.route.js";
+import notificationRoutes from "./routes/notification.route.js";
 import connectDB from "./db/connectDB.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
@@ -28,8 +29,9 @@ app.use(express.json());
 app.use(cookieParser(process.env.COOKIE_SECRET));
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/auth", authRoute);
-app.use("/", upload.fields([{ name: "postMedia" }, { name: "profileImg" }, { name: "coverImg" }]), userRoute);
+app.use("/auth", authRoutes);
+app.use("/", upload.fields([{ name: "postMedia" }, { name: "profileImg" }, { name: "coverImg" }]), userRoutes);
+app.use("/notifications", notificationRoutes);
 
 // error handling middleware
 app.use(errorHandler);
