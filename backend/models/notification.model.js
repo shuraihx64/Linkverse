@@ -16,11 +16,7 @@ const NotificationSchema = new mongoose.Schema(
       type: String,
       required: true,
       enum: ["like", "follow"],
-    },
-    read: {
-      type: Boolean,
-      default: false,
-    },
+    }
   },
   { timestamps: true, strict: true }
 );

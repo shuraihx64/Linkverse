@@ -38,7 +38,7 @@ const deleteUserPost = async (postId, username) => {
 const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, createdAt }, refetchProfileData }) => {
   const { tab } = useContext(UserContext);
   const { authUser } = useContext(AuthContext);
-  const { data, mutate: followOrUnfollowUser } = useMutation({
+  const { mutate: followOrUnfollowUser } = useMutation({
     mutationFn: () => followOrUnfollow(userId.username),
     onSuccess: (data) => {
       toast.success(data.message);
@@ -49,7 +49,25 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
       setIsFollowingPostAuthor(false);
     },
   });
-  const [isLiked, setIsLiked] = useState(false);
+
+  const { data, mutate: likeDislikePost } = useMutation({
+    mutationFn: async (postId) => {
+      const res = await fetch(`${backendUrl}/${authUser.username}/posts/like/${postId}`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error);
+      return json.message;
+    },
+    onSuccess: (data) => {
+      toast.success(data);
+      setIsLiked(data === "Liked" ? true : false);
+    },
+    onError: (err) => toast.error(err.message),
+  });
+  const [isLiked, setIsLiked] = useState(() => (likes?.includes(authUser?.userId) ? true : false));
+  const [likeCount, setLikeCount] = useState(() => likes?.length);
   const [isCommentCliked, setIsCommentClicked] = useState(false);
   const [isDeleteCliked, setIsDeleteClicked] = useState(false);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
@@ -62,11 +80,17 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
     }
   });
 
-  useEffect(() => {
-    if (userInfo?.following) {
-      setIsFollowingPostAuthor(userInfo.following.includes(userId?._id) ? true : false);
-    }
-  }, [userInfo]);
+  // useEffect(() => {
+  //   if (userInfo?.following) {
+  //     setIsFollowingPostAuthor(userInfo.following.includes(userId?._id) ? true : false);
+  //   }
+  // }, [userInfo]);
+
+  // useEffect(() => {
+  //   if (authUser?._id) {
+  //     setIsLiked(likes?.includes(authUser?._id ? true : false));
+  //   }
+  // }, [authUser]);
 
   // useEffect(() => {
   //   if (isPostImgClicked) {
@@ -75,6 +99,12 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
   //     document.body.style.overflow = "";
   //   }
   // }, [isPostImgClicked]);
+  console.log(userId);
+
+  const handleLikeDislike = () => {
+    likeDislikePost(postId);
+    setLikeCount(isLiked ? likeCount - 1 : likeCount + 1);
+  };
 
   const openImgPreview = (e) => {
     setImgPreview(e.target.src);
@@ -92,7 +122,7 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
       )}
       <div className="flex items-center gap-5 justify-between" data-id="post-info">
         <div className="flex items-center gap-5">
-          <img src={avatar01} alt="profile image" className="w-12 h-12 rounded-full cursor-pointer" />
+          <img src={userId?.profileImg || "avatar-placeholder.png"} alt="profile image" className="w-12 h-12 rounded-full cursor-pointer" />
           <div>
             <p className="text-lg font-semibold cursor-pointer">
               {userId?.username || "Unknown"} {tab === "profile" && "(You)"}
@@ -123,74 +153,101 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
         </div>
       )}
 
-      <div className="w-full flex justify-evenly items-center text-xl select-none text-primary">
-        <div className={`flex justify-evenly items-center gap-2 cursor-pointer`} onClick={() => setIsLiked((prev) => !prev)}>
-          <FaHeart className={`size-7 transition-all ${isLiked ? "text-red-500" : "text-white"}`} />
-          <span className="text-base">1.5K</span>
+      <div className="w-full flex text-xl justify-between select-none text-primary">
+        <div className={`w-1/3 flex items-center gap-2 cursor-pointer justify-center`} onClick={handleLikeDislike}>
+          <FaHeart className={`transition-all active:scale-80 size-7 ${isLiked ? "text-red-500!" : "text-white"}`} />
+          <span className="text-base">{likeCount}</span>
         </div>
-        <div className="flex items-center gap-2 cursor-pointer" onClick={() => setIsCommentClicked((prev) => !prev)}>
+        <div className="w-1/3 flex items-center gap-2 cursor-pointer justify-center" onClick={() => setIsCommentClicked((prev) => !prev)}>
           <FaComment className=" size-7" />
-          <span className="text-base">524</span>
+          <span className="text-base">{comments?.length}</span>
         </div>
-        <div className="flex items-center gap-2 cursor-pointer">
+        <div className="w-1/3 flex items-center gap-2 cursor-pointer justify-center">
           <PiShareFatFill className=" size-7" />
           <span className="text-base">210</span>
         </div>
       </div>
-      {isCommentCliked && <CommentBlock />}
+      {isCommentCliked && <CommentBlock userId={userId} comments={comments} postId={postId} authUser={authUser} />}
     </div>
   );
 };
 
 export default Post;
 
-const CommentBlock = memo(
-  () => {
-    return (
-      <div className="w-full flex flex-col gap-5" id="current-user">
-        <div className="w-full h-0.5 bg-white rounded-full mb-3" />
-        <div>
-          <div className="flex gap-3">
-            <img src={avatar01} className="w-7" alt="" />
-            <span>You</span>
-          </div>
-          <div className="flex justify-between items-center gap-5 mt-1">
-            <textarea
-              name="current-user-comment"
-              id="current-user-comment"
-              placeholder="Comment here..."
-              className="w-full outline-none border-b-gray-600 border-b p-2 resize-none overflow-hidden"
-              rows={1}
-              onInput={(e) => {
-                e.target.style.height = "auto";
-                e.target.style.height = `${e.target.scrollHeight}px`;
-              }}></textarea>
-            <div className="text-2xl cursor-pointer hover:scale-105">
-              <IoSend />
-            </div>
-          </div>
+const CommentBlock = memo(({ comments, postId, authUser }) => {
+  const commentInput = useRef();
+
+  const { mutate: comment } = useMutation({
+    mutationFn: async (text) => {
+      const res = await fetch(`${backendUrl}/${authUser?.username}/posts/comment/${postId}`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: authUser.userId, commentText: text }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error);
+      return json.message;
+    },
+    onSuccess: (data) => {
+      toast.success(data);
+      comments.unshift({ _id: Math.random().toString(), userId: { username: authUser.username, profileImg: authUser.profileImg }, text: commentInput.current.value, commentedAt: Date.now() });
+      commentInput.current.value = "";
+    },
+    onError: (err) => toast.error(err?.message),
+  });
+
+  const postComment = () => {
+    comment(commentInput.current.value);
+  };
+  return (
+    <div className="flex flex-col gap-5" id="current-user">
+      <div className="w-full h-0.5 bg-gray-500 rounded-full mb-3" />
+      <div>
+        <div className="flex gap-3 items-center">
+          <img src={authUser?.profileImg || "avatar-placeholder.png"} className="w-7 rounded-full" alt="" />
+          <span>You</span>
         </div>
-        <div id="user-comments" className="flex flex-col gap-5">
-          <div>
-            <div className="flex gap-3">
-              <img src={avatar01} alt="" className="w-7" />
-              <span>user52</span>
-            </div>
-            <p className="mt-3">useful! thank you.</p>
-          </div>
-          <div>
-            <div className="flex gap-3">
-              <img src={avatar01} alt="" className="w-7" />
-              <span>user59</span>
-            </div>
-            <p className="mt-3">awesome</p>
+        <div className="flex justify-between items-center gap-5 mt-1">
+          <textarea
+            ref={commentInput}
+            name="current-user-comment"
+            id="current-user-comment"
+            placeholder="Comment here..."
+            className="w-full outline-none border-b-gray-600 border-b p-2 resize-none overflow-hidden"
+            rows={1}
+            onInput={(e) => {
+              e.target.style.height = "auto";
+              e.target.style.height = `${e.target.scrollHeight}px`;
+            }}></textarea>
+          <div className="text-2xl cursor-pointer hover:scale-105" onClick={postComment}>
+            <IoSend />
           </div>
         </div>
       </div>
-    );
-  },
-  () => true
-);
+      <div className="flex flex-col gap-5 justify-center items-center">
+        {!comments?.length ? (
+          <p className="text-center">No comments</p>
+        ) : (
+          comments?.map(({ _id, userId, text, commentedAt }) => {
+            return (
+              <div key={_id} className="w-full">
+                <div className="flex gap-3 items-center justify-between w-full">
+                  <div className="flex items-center gap-3">
+                    <img src={userId?.profileImg || "avatar-placeholder.png"} alt="" className="w-7 rounded-full" />
+                    <span className="text-sm bg-gray-300 text-black px-3 py-1 rounded-2xl">{userId?.username === authUser?.username ? userId?.username + " (You)" : userId?.username || "Unknown"}</span>
+                  </div>
+                  <p className="text-xs text-gray-400 flex items-center">{formatDistanceToNow(commentedAt, { addSuffix: true, includeSeconds: true })}</p>
+                </div>
+                <p className="mt-3 pl-10 whitespace-pre-line">{text}</p>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+});
 
 const DeleteConfirm = memo(
   ({ postId, username, setIsDeleteClicked, refetchProfileData }) => {

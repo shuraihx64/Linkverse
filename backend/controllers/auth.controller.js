@@ -24,7 +24,7 @@ const signup = async (req, res) => {
       return res.status(409).json({ error: "Password must be at least 8 characters long" });
     }
     const hashedPass = await bcrypt.hash(password, 10);
-    const newUser = await User.create({ username, fullname, email, password: hashedPass });
+    const newUser = await User.create({ username, fullname, email, password: hashedPass, verifyBefore: new Date(Date.now() + 60 * 60 * 1000) });
     if (!newUser) {
       return res.status(400).json({ error: "Unable to create your account. Please try again" });
     }
@@ -48,8 +48,11 @@ const login = async (req, res) => {
         return res.status(401).json({ error: "Incorrect Password" });
       }
     }
+    const postsToShow = await Post.find({ userId: { $ne: user._id } })
+      .sort({ createdAt: -1 })
+      .populate("userId", "username profileImg");
     generateToken(user._id, res);
-    res.status(200).json({ userId: user._id, username, fullname: user.fullname, email: user.email });
+    res.status(200).json({ userId: user._id, username, fullname: user.fullname, email: user.email, postsToShow });
   } catch (error) {
     console.log(error.message);
     res.status(500).json({ error: "Error logging in" });
@@ -80,8 +83,9 @@ const getMe = async (req, res) => {
     if (!user) return res.status(401).json({ error: "Accound not found" });
     const postsToShow = await Post.find({ userId: { $ne: user._id } })
       .sort({ createdAt: -1 })
-      .populate("userId", "username");
-    res.status(200).json({ userId: user._id, username: user.username, fullname: user.fullname, email: user.email, postsToShow, following: user.following });
+      .populate("userId", "username profileImg")
+      .populate("comments.userId", "username profileImg");
+    res.status(200).json({ userId: user._id, username: user.username, fullname: user.fullname, email: user.email, postsToShow, following: user.following, profileImg: user.profileImg });
   } catch (error) {
     console.log(error.message);
     res.status(400).json({ message: "Error finding your account" });
@@ -133,11 +137,9 @@ const verifyEmail = async (req, res) => {
     if (!user || user.isVerified) return res.status(404).json({ error: "Token expired" });
     const validToken = await Token.findOne({ userId: user._id, tokenString });
     if (!validToken) return res.status(404).json({ error: "Invalid token" });
-    user.isVerified = true;
-    user.verifyBefore = null;
-    await user.save();
+    await user.updateOne({ isVerified: true, $unset: { verifyBefore: "" } });
     await validToken.deleteOne();
-    console.log("Email verification successful for", username);
+    console.log("Email verification is successful for", username);
     res.status(200).json({ message: "Email verification successful" });
   } catch (error) {
     console.log(error.message);

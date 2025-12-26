@@ -58,4 +58,65 @@ const getPosts = async (req, res) => {
   // }
 };
 
-export { createPost, getPosts, deletePost };
+const likeUnlikePost = async (req, res) => {
+  try {
+    const _id = req.user._id;
+    if (!_id) return res.status(401).json({ error: "Unauthorized" });
+    const postId = req.params.postId;
+    if (!postId) return res.status(404).json({ error: "Post not found in server" });
+    const post = await Post.findById(postId);
+    if (post) {
+      if (post.likes?.includes(_id)) {
+        post.likes.pull(_id);
+        post.save();
+        return res.status(200).json({ message: "Disliked" });
+      } else {
+        post.likes.push(_id);
+        post.save();
+        return res.status(200).json({ message: "Liked" });
+      }
+    }
+    return res.status(404).json({ error: "Post not found in server" });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+const getComments = async (req, res) => {
+  try {
+    const _id = req.user._id;
+    if (!_id) return res.status(401).json({ error: "Unauthorized" });
+    const postId = req.params.postId;
+    if (!postId) return res.status(404).json({ error: "Invalid Post ID" });
+    const post = await Post.findById(postId);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found in server" });
+    }
+    res.status(200).json({ message: post.comments });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+const addComment = async (req, res) => {
+  try {
+    const _id = req.user._id;
+    if (!_id) return res.status(401).json({ error: "Unauthorized" });
+    const postId = req.params.postId;
+    if (!postId) return res.status(404).json({ error: "Invalid Post ID" });
+    const post = await Post.findById(postId);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found in server" });
+    }
+    post?.comments?.unshift({ userId: req.body?.userId, text: req.body?.commentText?.trim() });
+    await post.save();
+    res.status(200).json({ message: "Commented" });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export { createPost, getPosts, deletePost, likeUnlikePost, getComments, addComment };

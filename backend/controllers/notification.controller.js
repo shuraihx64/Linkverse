@@ -4,7 +4,7 @@ const fetchNotifications = async (req, res) => {
   try {
     const _id = req.user._id;
     if (!_id) res.status(401).json({ error: "Unauthorized" });
-    const notifications = await Notification.find({ to: _id, read: false }).sort({ createdAt: -1 }).populate("from", "username profileImg");
+    const notifications = await Notification.find({ to: _id }).sort({ createdAt: -1 }).populate("from", "username profileImg -_id");
     res.status(200).json(notifications);
   } catch (error) {
     res.status(500).json({ error: "Internal server error" });

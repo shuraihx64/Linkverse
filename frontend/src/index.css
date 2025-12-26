@@ -31,18 +31,16 @@
   user-select: none;
 }
 
-@media screen and (max-width: 768px) {
-  /* Hide scrollbar for Chrome, Safari and Opera */
+/* @media screen and (max-width: 768px) {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
 
-  /* Hide scrollbar for Firefox, IE and Edge */
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-}
+} */
 
 input:-webkit-autofill,
 input:-webkit-autofill:hover,

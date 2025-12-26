@@ -47,11 +47,15 @@ const NotificationsPage = () => {
   return (
     <div ref={notificationPageDiv}>
       <div className="flex flex-col items-center p-10 gap-10 justify-center lg:px-[25vw]">
-        <header className="text-4xl">Notifications</header>
+        <header className="text-3xl bg-white text-black px-5 py-2 rounded-2xl">Notifications</header>
         <div className="w-full flex flex-col gap-3">
-          {data.map((el) => {
-            return <NotificationTile from={el?.from?.username} type={el?.type} profileImg={el?.from?.profileImg} />;
-          })}
+          {!data.length ? (
+            <p className="flex justify-center items-center text-2xl mt-80">No new notifications</p>
+          ) : (
+            data.map((el) => {
+              return <NotificationTile from={el?.from?.username} type={el?.type} profileImg={el?.from?.profileImg} />;
+            })
+          )}
         </div>
       </div>
       <Navbar tab={tab} setTab={setTab} />
