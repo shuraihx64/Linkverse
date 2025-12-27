@@ -1,14 +1,11 @@
-import { useRef, useState, memo, useContext, useEffect, useCallback } from "react";
-import avatar01 from "/avatars/boy1.png";
-import post01 from "/posts/post1.png";
+import ReactDOM from "react-dom";
+import { useRef, useState, memo, useContext, useEffect } from "react";
 import { FaHeart } from "react-icons/fa6";
 import { FaComment } from "react-icons/fa";
-import { PiShareFatFill } from "react-icons/pi";
 import { IoSend } from "react-icons/io5";
-import { IoIosCloseCircle } from "react-icons/io";
 import { UserContext } from "../../contexts/UserContext";
 import backendUrl from "../../utils/backendUrl";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { formatDistanceToNow } from "date-fns";
 import { MdDelete, MdCancel } from "react-icons/md";
@@ -71,34 +68,19 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
   const [isCommentCliked, setIsCommentClicked] = useState(false);
   const [isDeleteCliked, setIsDeleteClicked] = useState(false);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [isPreviewImageLoaded, setIsPreviewImageLoaded] = useState(false);
   const [isPostImgClicked, setIsPostImgClicked] = useState(false);
   const [imgPreview, setImgPreview] = useState(null);
-  const { userInfo } = useContext(UserContext);
   const [isFollowingPostAuthor, setIsFollowingPostAuthor] = useState(() => {
     if (authUser?.following) {
       return authUser.following?.includes(userId?._id) ? true : false;
     }
   });
 
-  // useEffect(() => {
-  //   if (userInfo?.following) {
-  //     setIsFollowingPostAuthor(userInfo.following.includes(userId?._id) ? true : false);
-  //   }
-  // }, [userInfo]);
-
-  // useEffect(() => {
-  //   if (authUser?._id) {
-  //     setIsLiked(likes?.includes(authUser?._id ? true : false));
-  //   }
-  // }, [authUser]);
-
-  // useEffect(() => {
-  //   if (isPostImgClicked) {
-  //     document.body.style.overflow = "hidden";
-  //   } else {
-  //     document.body.style.overflow = "";
-  //   }
-  // }, [isPostImgClicked]);
+  useEffect(() => {
+    if (isPostImgClicked) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "visible";
+  }, [isPostImgClicked]);
 
   const handleLikeDislike = () => {
     likeDislikePost(postId);
@@ -110,15 +92,19 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
     setIsPostImgClicked(true);
   };
   const closeImgPreview = function (e) {
-    if (e.target.id === "postImgPreview") setIsPostImgClicked(false);
+    if (["portalChild01", "portalChild02"].includes(e.target.id)) setIsPostImgClicked(false);
   };
   return (
     <div className="post-div flex flex-col gap-10 border w-full rounded-2xl p-8 border-solid border-gray-600">
-      {isPostImgClicked && (
-        <div id="postImgPreview" className="fixed z-1001 inset-0 bg-black/50 backdrop-blur-[10px] flex flex-col justify-center items-center p-5 w-full h-screen" onClick={closeImgPreview}>
-          <img src={imgPreview} alt="" className="rounded-xl lg:max-w-[50vw] max-md:w-[90vw] max-h-[90dvh]" />
-        </div>
-      )}
+      {isPostImgClicked &&
+        ReactDOM.createPortal(
+          <div id="portalChild02" className="fixed z-10005 inset-0 bg-black/50 backdrop-blur-[10px] flex flex-col justify-center items-center p-5 w-screen h-screen" onClick={closeImgPreview}>
+            <div className={`skeleton rounded-xl lg:max-w-[60vw] max-md:w-[90vw] max-h-[90dvh] ${isPreviewImageLoaded ? "hidden opacity-0" : "block opacity-100"}`}></div>
+            <img onLoad={() => setIsPreviewImageLoaded(true)} src={imgPreview} alt="Post preview" className={`rounded-xl lg:max-w-[60vw] max-md:w-[90vw] max-h-[90dvh] ${isPreviewImageLoaded ? "block opacity-100" : "hidden opacity-0"}`} />
+          </div>,
+          document.getElementById("portal")
+        )}
+
       <div className="flex items-center gap-5 justify-between" data-id="post-info">
         <div className="flex items-center gap-5">
           <img src={userId?.profileImg || "avatar-placeholder.png"} alt="profile image" className="w-12 h-12 rounded-full cursor-pointer" />
@@ -145,14 +131,12 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
         </div>
       )}
       {!isImageLoaded && <div className="skeleton max-md:h-50 w-full rounded-2xl"></div>}
-
       {img && (
         <div className="w-full flex justify-center">
           <img onLoad={() => setIsImageLoaded(true)} src={img} alt="post image" className={`rounded-2xl cursor-pointer transition-all duration-300 hover:scale-102 max-h-[40dvh] ${!isImageLoaded ? "hidden opacity-0" : "block opacity-100"}`} onClick={openImgPreview} />
         </div>
       )}
-
-      <div className="w-full flex text-xl justify-between select-none text-primary">
+      <div className="w-full flex text-xl justify-center select-none text-primary gap-5">
         <div className={`w-1/3 flex items-center gap-2 cursor-pointer justify-center`} onClick={handleLikeDislike}>
           <FaHeart className={`transition-all active:scale-80 size-7 ${isLiked ? "text-red-500!" : "text-white"}`} />
           <span className="text-base">{likeCount}</span>
@@ -160,10 +144,6 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
         <div className="w-1/3 flex items-center gap-2 cursor-pointer justify-center" onClick={() => setIsCommentClicked((prev) => !prev)}>
           <FaComment className=" size-7" />
           <span className="text-base">{comments?.length}</span>
-        </div>
-        <div className="w-1/3 flex items-center gap-2 cursor-pointer justify-center">
-          <PiShareFatFill className=" size-7" />
-          <span className="text-base">210</span>
         </div>
       </div>
       {isCommentCliked && <CommentBlock userId={userId} comments={comments} postId={postId} authUser={authUser} />}

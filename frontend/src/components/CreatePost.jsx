@@ -58,6 +58,7 @@ export const CreatePost = memo(({ refetchProfileData, tab }) => {
 
   const handlePost = () => {
     const postData = new FormData();
+    if (!postText && !postMedia) return toast.error(<b>Text or media is required</b>);
     postData.append("postText", postText);
     postData.append("postMedia", postMedia);
     toast.promise(createPost(postData), {

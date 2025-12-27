@@ -1,6 +1,5 @@
 import { memo, useContext, useEffect, useRef, useState } from "react";
 import Navbar from "../../components/common/Navbar.jsx";
-import avatar02 from "/avatars/boy2.png";
 import { IoIosCloseCircle } from "react-icons/io";
 import { UserContext } from "../../contexts/UserContext.jsx";
 import gsap from "gsap";
@@ -9,11 +8,10 @@ import backendUrl from "../../utils/backendUrl.js";
 import toast from "react-hot-toast";
 
 const NotificationsPage = () => {
-  const notificationPageDiv = useRef();
   const { tab, setTab, notifications, setNotifications } = useContext(UserContext);
 
   useEffect(() => {
-    gsap.from(notificationPageDiv.current, {
+    gsap.from("#notificationDiv", {
       duration: 0.5,
       opacity: 0,
     });
@@ -63,12 +61,12 @@ const NotificationsPage = () => {
     );
 
   return (
-    <div ref={notificationPageDiv}>
-      <div className="flex flex-col items-center p-10 gap-10 justify-center lg:px-[25vw]">
+    <>
+      <div id="notificationDiv" className="flex flex-col items-center gap-7 justify-center pt-7 lg:w-[800px] max-lg:w-[650px] max-md:w-full">
         <header className="text-3xl">Notifications</header>
         <div className="w-full flex flex-col gap-3">
           {!notifications.length ? (
-            <p className="flex justify-center items-center text-2xl mt-80">No new notifications</p>
+            <p className="flex justify-center items-center text-2xl">No new notifications</p>
           ) : (
             notifications.map((el) => {
               return <NotificationTile key={el?._id} id={el?._id} from={el?.from?.username} type={el?.type} profileImg={el?.from?.profileImg} deleteNotification={deleteNotification} isNotiDeleted={isNotiDeleted} />;
@@ -77,7 +75,7 @@ const NotificationsPage = () => {
         </div>
       </div>
       <Navbar tab={tab} setTab={setTab} />
-    </div>
+    </>
   );
 };
 
@@ -87,10 +85,10 @@ const NotificationTile = memo(({ id, from, type, profileImg, deleteNotification,
   console.log(id);
 
   return (
-    <div className={`flex items-center justify-between bg-gray-800/75 w-full p-3 rounded-2xl`}>
+    <div className={`flex items-center justify-between bg-gray-800/75 w-full p-3 rounded-2xl gap-3`}>
       <div className="flex items-center gap-3">
-        <img src={profileImg} className="w-10 rounded-full" alt="" />
-        <p className="text-lg">
+        <img src={profileImg} className="w-8 rounded-full" alt="" />
+        <p className="text-md">
           <span className="font-bold">{from} </span>
           {type === "like" ? "liked your post." : type === "comment" ? "commented on your post." : "started following you."}
         </p>

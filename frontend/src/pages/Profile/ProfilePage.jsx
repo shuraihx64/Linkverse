@@ -39,6 +39,11 @@ const ProfilePage = () => {
     });
   }, []);
 
+  useEffect(() => {
+    if (isModalOpen || isConfirmModalOpen) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "visible";
+  }, [isModalOpen, isConfirmModalOpen]);
+
   //----------Getting profile data-----------
   const getProfile = async () => {
     let res = await fetch(`${backendUrl}/${authUser?.username}`, {
@@ -179,7 +184,7 @@ const ProfilePage = () => {
         <input id="coverImg" type="file" accept=".png,.jpeg" className="hidden" onChange={handleImgChange} />
         <input id="profileImg" type="file" accept=".png,.jpeg" className="hidden" onChange={handleImgChange} />
       </div>
-      <div className="flex flex-col items-center px-5 pb-25 gap-5 w-full lg:px-[25vw] transition-all">
+      <div className="flex flex-col items-center pb-25 gap-5 lg:w-[800px] max-lg:w-[650px] max-md:w-full transition-all">
         <header className="-mt-5 py-4 sticky top-0 z-500 text-2xl flex justify-between items-center bg-black w-full border-b border-b-gray-600">
           <h1 className="flex-1 text-center -mr-10">Your Profile</h1>
           <TbLogout className="text-4xl cursor-pointer" onClick={() => logout()} />
@@ -196,9 +201,9 @@ const ProfilePage = () => {
           <div className="w-full h-42 relative flex gap-10 p-4 max-md:gap-0">
             {/* Profile image */}
             <div id="dp" className={`w-50 h-50`}>
-              <img src={profileImgPreview || "/avatar-placeholder.png"} alt="profile image" className="w-50 h-50 aspect-square object-cover rounded-full absolute -top-10 max-md:w-40 max-md:h-40 max-md:-top-5" />
+              <img src={profileImgPreview || "/avatar-placeholder.png"} alt="profile image" className="w-50 h-50 aspect-square object-cover rounded-full absolute -top-10 max-md:w-40 max-md:h-40 max-md:-top-5 max-lg:w-40 max-lg:h-40 max-lg:-top-5" />
               <label htmlFor="profileImg">
-                <BiSolidMessageSquareEdit className="text-4xl cursor-pointer -ml-5 absolute left-45 top-30 max-md:top-25 max-md:left-40" />
+                <BiSolidMessageSquareEdit className="text-4xl cursor-pointer -ml-5 absolute left-48 top-30 max-md:top-25 max-md:left-40 max-lg:top-25 max-lg:left-40" />
               </label>
             </div>
             {/* fullname, username, etc... */}
@@ -212,9 +217,9 @@ const ProfilePage = () => {
             </div>
           </div>
           {/* Bio */}
-          <div className="flex justify-evenly items-center max-md:flex-col gap-y-3 mb-2">
-            <p className="px-2 inline pb-3 rounded-xl self-start">{userInfo?.bio || "Bio will appear here once added"}</p>
-            <button className="btn btn-primary text-lg font-medium max-md:w-full" onClick={() => setIsModalOpen(true)}>
+          <div className="relative flex justify-evenly items-center max-md:flex-col max-lg:flex-col gap-y-3 mb-2">
+            <p className="px-2 inline pb-3 rounded-xl self-start lg:w-full lg:pt-5 lg:text-xl">{userInfo?.bio || "Bio will appear here once added"}</p>
+            <button className="btn btn-primary text-lg font-medium max-md:w-full max-lg:w-full lg:absolute lg:-top-35 lg:right-5" onClick={() => setIsModalOpen(true)}>
               <MdEdit className="mr-0.5" />
               Edit Profile
             </button>{" "}
@@ -356,7 +361,7 @@ const EditProfileModal = memo(({ isModalOpen, isProfileUpdated, isOnline, isUpda
 
   return (
     isModalOpen && (
-      <div id="profile-update-form-bg" className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center">
+      <div id="profile-update-form-bg" className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-10001">
         <form id="profile-update-form" className="max-md:w-[80vw] h-max bg-black border-2 border-white/20 rounded-xl px-5 pt-7 pb-5" onSubmit={handleSubmit}>
           <h1 className="text-center text-xl">Edit Profile</h1>
           <div id="username-field">

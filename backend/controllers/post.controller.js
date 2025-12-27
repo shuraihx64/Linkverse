@@ -10,7 +10,7 @@ const createPost = async (req, res) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
     const { postText } = req.body;
-    const postMedia = req.files.postMedia[0];
+    const postMedia = req.files.postMedia?.[0] || null;
     if (!postText && !postMedia) return res.status(400).json({ error: "Text or media is required" });
 
     let cldRes;
@@ -24,7 +24,7 @@ const createPost = async (req, res) => {
       });
     }
 
-    const newPost = await Post.create({ userId: _id, text: postText || "", img: cldRes.secure_url || "" });
+    const newPost = await Post.create({ userId: _id, text: postText || "", img: cldRes?.secure_url || "" });
     if (!newPost) return res.status(500).json({ error: "Unable to create post in server" });
     res.status(201).json({ message: "Posted" });
   } catch (error) {

@@ -30,7 +30,7 @@ const UserContextProvider = ({ children }) => {
   return (
     <UserContext.Provider value={userContextValue}>
       {children}
-      <Toaster toastOptions={{ style: { maxWidth: "600px" } }} />
+      <Toaster toastOptions={{ style: { maxWidth: "800px" } }} />
     </UserContext.Provider>
   );
 };
