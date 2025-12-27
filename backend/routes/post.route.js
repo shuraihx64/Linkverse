@@ -1,5 +1,5 @@
 import express from "express";
-import { createPost, getPosts, deletePost, likeUnlikePost, getComments, addComment } from "../controllers/post.controller.js";
+import { createPost, deletePost, likeUnlikePost, getComments, addComment } from "../controllers/post.controller.js";
 import protectRoute from "../middleware/protectRoute.js";
 
 const postRoutes = express.Router({ mergeParams: true });

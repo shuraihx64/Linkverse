@@ -99,7 +99,6 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
   //     document.body.style.overflow = "";
   //   }
   // }, [isPostImgClicked]);
-  console.log(userId);
 
   const handleLikeDislike = () => {
     likeDislikePost(postId);

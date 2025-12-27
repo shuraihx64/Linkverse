@@ -13,7 +13,7 @@ const getProfile = async (req, res) => {
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
-    const userPosts = await Post.find({ userId: req.user._id }).sort({ createdAt: -1 }).populate("userId", "username");
+    const userPosts = await Post.find({ userId: req.user._id }).sort({ createdAt: -1 }).populate("userId", "username").populate("comments.userId", "username profileImg");
     const userObj = user.toObject();
     userObj.posts = userPosts;
     res.status(200).json(userObj);

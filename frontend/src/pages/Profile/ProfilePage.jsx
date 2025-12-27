@@ -269,7 +269,7 @@ const ConfirmModal = ({ isOnline, profileImg, coverImg, updateProfileImage, isCo
     profileImg && formData.append("profileImg", profileImg);
     coverImg && formData.append("coverImg", coverImg);
     toast.promise(updateProfileImage(formData), {
-      loading: "Posting...",
+      loading: "Updating...",
       success: (data) => {
         <b>{data.message}</b>;
         closeConfirmModal();

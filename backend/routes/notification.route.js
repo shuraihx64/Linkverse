@@ -5,6 +5,6 @@ import { deleteNotification, fetchNotifications } from "../controllers/notificat
 const notificationsRoutes = express.Router();
 
 notificationsRoutes.get("/fetch", protectRoute, fetchNotifications);
-notificationsRoutes.delete("/delete/:notificationId", protectRoute, deleteNotification);
+notificationsRoutes.delete("/delete", protectRoute, deleteNotification);
 
 export default notificationsRoutes;

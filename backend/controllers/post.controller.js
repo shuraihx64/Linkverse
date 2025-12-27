@@ -1,6 +1,7 @@
 import { v2 as cloudinary } from "cloudinary";
 import Post from "../models/post.model.js";
 import streamifier from "streamifier";
+import Notification from "../models/notification.model.js";
 
 const createPost = async (req, res) => {
   try {
@@ -47,17 +48,6 @@ const deletePost = async (req, res) => {
   }
 };
 
-const getPosts = async (req, res) => {
-  // try {
-  //   const posts = await Post.find({ userId: { $ne: _id } });
-  //   if (!posts) return;
-  //   return posts;
-  // } catch (error) {
-  //   console.log(error);
-  //   return;
-  // }
-};
-
 const likeUnlikePost = async (req, res) => {
   try {
     const _id = req.user._id;
@@ -68,11 +58,13 @@ const likeUnlikePost = async (req, res) => {
     if (post) {
       if (post.likes?.includes(_id)) {
         post.likes.pull(_id);
-        post.save();
+        await post.save();
+        await Notification.deleteOne({ postId });
         return res.status(200).json({ message: "Disliked" });
       } else {
         post.likes.push(_id);
-        post.save();
+        await post.save();
+        await Notification.create({ from: _id, to: post.userId, postId, type: "like" });
         return res.status(200).json({ message: "Liked" });
       }
     }
@@ -112,6 +104,7 @@ const addComment = async (req, res) => {
     }
     post?.comments?.unshift({ userId: req.body?.userId, text: req.body?.commentText?.trim() });
     await post.save();
+    await Notification.create({ from: _id, to: post.userId, postId, type: "comment" });
     res.status(200).json({ message: "Commented" });
   } catch (error) {
     console.log(error.message);
@@ -119,4 +112,4 @@ const addComment = async (req, res) => {
   }
 };
 
-export { createPost, getPosts, deletePost, likeUnlikePost, getComments, addComment };
+export { createPost, deletePost, likeUnlikePost, getComments, addComment };

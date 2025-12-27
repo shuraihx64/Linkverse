@@ -12,11 +12,16 @@ const NotificationSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    postId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Post",
+    },
+
     type: {
       type: String,
       required: true,
-      enum: ["like", "follow"],
-    }
+      enum: ["like", "follow", "comment"],
+    },
   },
   { timestamps: true, strict: true }
 );
