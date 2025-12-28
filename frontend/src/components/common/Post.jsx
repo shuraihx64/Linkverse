@@ -14,7 +14,7 @@ import { TiTick } from "react-icons/ti";
 import { AuthContext } from "../../contexts/authContext";
 
 const followOrUnfollow = async (username) => {
-  const res = await fetch(`${backendUrl}/follow/${username}`, {
+  const res = await fetch(`${backendUrl}/user/follow/${username}`, {
     method: "POST",
     credentials: "include",
   });
@@ -49,7 +49,7 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
 
   const { data, mutate: likeDislikePost } = useMutation({
     mutationFn: async (postId) => {
-      const res = await fetch(`${backendUrl}/${authUser.username}/posts/like/${postId}`, {
+      const res = await fetch(`${backendUrl}/user/${authUser.username}/posts/like/${postId}`, {
         method: "POST",
         credentials: "include",
       });
@@ -158,7 +158,7 @@ const CommentBlock = memo(({ comments, postId, authUser }) => {
 
   const { mutate: comment } = useMutation({
     mutationFn: async (text) => {
-      const res = await fetch(`${backendUrl}/${authUser?.username}/posts/comment/${postId}`, {
+      const res = await fetch(`${backendUrl}/user/${authUser?.username}/posts/comment/${postId}`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -228,45 +228,43 @@ const CommentBlock = memo(({ comments, postId, authUser }) => {
   );
 });
 
-const DeleteConfirm = memo(
-  ({ postId, username, setIsDeleteClicked, refetchProfileData }) => {
-    const {
-      mutateAsync: deletePost,
-      data,
-      error,
-      isSuccess,
-      isPending: isDeleting,
-    } = useMutation({
-      mutationFn: deleteUserPost,
-      onSuccess: () => {
-        setIsDeletionConfirmed(true);
-        setIsDeleteClicked(false);
-        refetchProfileData();
-      },
+const DeleteConfirm = memo(({ postId, username, setIsDeleteClicked, refetchProfileData }) => {
+  const {
+    mutateAsync: deletePost,
+    data,
+    error,
+    isSuccess,
+    isPending: isDeleting,
+  } = useMutation({
+    mutationFn: deleteUserPost,
+    onSuccess: () => {
+      setIsDeletionConfirmed(true);
+      setIsDeleteClicked(false);
+      refetchProfileData();
+    },
+  });
+  const handleClick = () => {
+    toast.promise(deletePost(postId, username), {
+      loading: "Deleting...",
+      success: (data) => <b>{data.message}</b>,
+      error: (err) => <b>{err.message}</b>,
     });
-    const handleClick = () => {
-      toast.promise(deletePost(postId, username), {
-        loading: "Deleting...",
-        success: (data) => <b>{data.message}</b>,
-        error: (err) => <b>{err.message}</b>,
-      });
-    };
+  };
 
-    const [isDeletionConfirmed, setIsDeletionConfirmed] = useState(false);
-    return (
-      <div className={`flex gap-2 p-2 rounded-xl text-[25px] ${isDeleting ? "bg-white/50" : "bg-white"}`}>
-        <button className="text-black cursor-pointer" disabled={isDeleting}>
-          <MdCancel
-            onClick={() => {
-              setIsDeletionConfirmed(false);
-              setIsDeleteClicked(false);
-            }}
-          />
-        </button>
-        <button className="text-black cursor-pointer" disabled={isDeleting}>
-          <TiTick onClick={handleClick} />
-        </button>
-      </div>
-    );
-  }
-);
+  const [isDeletionConfirmed, setIsDeletionConfirmed] = useState(false);
+  return (
+    <div className={`flex gap-2 p-2 rounded-xl text-[25px] ${isDeleting ? "bg-white/50" : "bg-white"}`}>
+      <button className="text-black cursor-pointer" disabled={isDeleting}>
+        <MdCancel
+          onClick={() => {
+            setIsDeletionConfirmed(false);
+            setIsDeleteClicked(false);
+          }}
+        />
+      </button>
+      <button className="text-black cursor-pointer" disabled={isDeleting}>
+        <TiTick onClick={handleClick} />
+      </button>
+    </div>
+  );
+});
