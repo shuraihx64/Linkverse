@@ -1,6 +1,4 @@
-import LoginPage from "../pages/Auth/LoginPage.jsx";
-import SignupPage from "../pages/Auth/SignupPage.jsx";
-import VerifyEmailPage from "../pages/Auth/VerifyEmailPage.jsx";
+import VerifyEmailPage from "../pages/Auth_pages/VerifyEmailPage.jsx";
 import NotificationsPage from "../pages/Notifications/NotificationsPage.jsx";
 import ProfilePage from "../pages/Profile/ProfilePage.jsx";
 import { createBrowserRouter, redirect, RouterProvider } from "react-router-dom";
@@ -10,6 +8,8 @@ import backendUrl from "../utils/backendUrl.js";
 import { useContext } from "react";
 import { AuthContext } from "../contexts/AuthContext.jsx";
 import { UserContext } from "../contexts/UserContext.jsx";
+import LoginPage from "../pages/Auth_pages/LoginPage.jsx";
+import SignupPage from "../pages/Auth_pages/SignupPage.jsx";
 
 const AppRouter = () => {
   const { authUser, authDispatch } = useContext(AuthContext);

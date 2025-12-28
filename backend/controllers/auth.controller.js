@@ -113,7 +113,7 @@ const sendVerifyEmail = async (req, res) => {
       return res.status(500).json({ error: "Unable to send verification email" });
     }
 
-    const url = `https://linkverse-4b1m.onrender.com/auth/signup/${user.username}/verify-email/${tokenString}`;
+    const url = `https://linkverse-5bom.onrender.com/auth/signup/${user.username}/verify-email/${tokenString}`;
     const subject = "Verify your email - Linkverse";
     const body = `
       <h5>Please click the button below to verify your email.</h5>
