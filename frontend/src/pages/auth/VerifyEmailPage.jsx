@@ -3,6 +3,7 @@ import { useState, useEffect, useContext } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../contexts/AuthContext.jsx";
+import backendUrl from "../../utils/backendUrl.js";
 
 const VerifyEmailPage = () => {
   const { authUser } = useContext(AuthContext);
@@ -14,7 +15,7 @@ const VerifyEmailPage = () => {
   const { mutate, isLoading } = useMutation({
     mutationFn: async (userData) => {
       try {
-        const res = await fetch("http://localhost:5000/auth/signup/send-verify-email", {
+        const res = await fetch(`${backendUrl}/auth/signup/send-verify-email`, {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -38,7 +39,7 @@ const VerifyEmailPage = () => {
   const { data, error, isError, isSuccess, refetch } = useQuery({
     queryKey: ["token-verification", authUser?.userId],
     queryFn: async () => {
-      const res = await fetch(`http://localhost:5000/auth/signup/verify/${authUser?.userId}`, {
+      const res = await fetch(`${backendUrl}/auth/signup/verify/${authUser?.userId}`, {
         method: "GET",
         credentials: "include",
       });
