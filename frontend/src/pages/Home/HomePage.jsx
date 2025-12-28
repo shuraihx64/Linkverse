@@ -1,8 +1,8 @@
-import Navbar from "../../components/common/Navbar";
-import RightSideBar from "../../components/common/RightSideBar";
+import Navbar from "../../components/common/Navbar.jsx";
+import RightSideBar from "../../components/common/RightSideBar.jsx";
 import { useContext, useEffect } from "react";
-import Posts from "./Posts";
-import { UserContext } from "../../contexts/UserContext";
+import Posts from "./Posts.jsx";
+import { UserContext } from "../../contexts/UserContext.jsx";
 import { memo } from "react";
 import gsap from "gsap";
 

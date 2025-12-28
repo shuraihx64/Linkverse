@@ -6,7 +6,7 @@ import { FaUser } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/images/logo.png";
 import { useContext, useRef, useState } from "react";
-import { AuthContext } from "../../contexts/authContext";
+import { AuthContext } from "../../contexts/AuthContext.jsx";
 import { useEffect } from "react";
 import { UserContext } from "../../contexts/UserContext";
 import gsap from "gsap";

@@ -6,7 +6,7 @@ import { MdEmail } from "react-icons/md";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/images/logo.png";
 import { useContext, useRef, useState, useEffect } from "react";
-import { AuthContext } from "../../contexts/authContext";
+import { AuthContext } from "../../contexts/AuthContext.jsx";
 import { UserContext } from "../../contexts/UserContext";
 import gsap from "gsap";
 import { isInvalidEmail, isInvalidUsername, isInvalidPassword } from "../../utils/validator";

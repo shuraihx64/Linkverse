@@ -6,7 +6,7 @@ import { MdEdit } from "react-icons/md";
 import { UserContext } from "../../contexts/UserContext.jsx";
 import Post from "../../components/common/Post.jsx";
 import backendUrl from "../../utils/backendUrl.js";
-import { AuthContext } from "../../contexts/authContext.jsx";
+import { AuthContext } from "../../contexts/AuthContext.jsx";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { CreatePost } from "../../components/CreatePost.jsx";
