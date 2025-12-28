@@ -67,7 +67,7 @@ const NotificationsPage = () => {
         <header className="text-3xl">Notifications</header>
         <div className="w-full flex flex-col gap-3">
           {!notifications.length ? (
-            <p className="flex justify-center items-center text-2xl">No new notifications</p>
+            <p className="flex justify-center items-center text-2xl mt-[35dvh]">No new notifications</p>
           ) : (
             notifications.map((el) => {
               return <NotificationTile key={el?._id} id={el?._id} from={el?.from?.username} type={el?.type} profileImg={el?.from?.profileImg} deleteNotification={deleteNotification} isNotiDeleted={isNotiDeleted} />;

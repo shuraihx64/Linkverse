@@ -27,15 +27,15 @@ const HomePage = memo(() => {
     <div id="homePage" className="lg:w-[800px] max-lg:w-[650px] max-md:w-full flex justify-center flex-col items-center">
       <Navbar tab={tab} setTab={setTab} />
       <div className={`bg-black w-full flex flex-col justify-center items-center`}>
-        <header className="max-md:text-3xl md:text-3xl my-3 lg:text-4xl lg:my-6 ">Linkverse</header>
-        <div className="flex lg:mb-5 max-lg:mb-5 w-[80%] justify-center items-center border border-gray-600 rounded-full">
+        <header className="max-md:text-3xl md:text-3xl mt-5 lg:text-4xl lg:my-6 ">Linkverse</header>
+        {/* <div className="flex lg:mb-5 max-lg:mb-5 w-[80%] justify-center items-center border border-gray-600 rounded-full">
           <div className={`cursor-pointer w-full h-full text-center rounded-full mx-3 my-3 py-1 text-lg ${homeCategory === "feed" ? "bg-white text-black" : "text-white hover:bg-gray-700"}`} onClick={() => setHomeCategory("feed")}>
             Feed
           </div>
           <div className={`cursor-pointer w-full h-full text-center rounded-full m-3 py-1 text-lg ${homeCategory === "following" ? "bg-white text-black" : "text-white hover:bg-gray-700"}`} onClick={() => setHomeCategory("following")}>
             Following
           </div>
-        </div>
+        </div> */}
       </div>
       <Posts homeCategory={homeCategory} />
       <RightSideBar />

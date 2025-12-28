@@ -11,6 +11,7 @@ import { formatDistanceToNow } from "date-fns";
 import { MdDelete, MdCancel } from "react-icons/md";
 import { RiUserFollowFill } from "react-icons/ri";
 import { TiTick } from "react-icons/ti";
+import { AuthContext } from "../../contexts/AuthContext";
 
 const followOrUnfollow = async (username) => {
   const res = await fetch(`${backendUrl}/user/follow/${username}`, {
