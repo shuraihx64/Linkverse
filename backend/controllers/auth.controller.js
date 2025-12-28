@@ -108,11 +108,6 @@ const sendVerifyEmail = async (req, res) => {
       return res.status(400).json({ error: "Verification email has already been sent" });
     }
     const tokenString = jwt.sign({ email: user.email }, process.env.JWT_SECRET, { expiresIn: 3600 });
-    const newToken = await Token.create({ userId: user._id, tokenString });
-    if (!newToken) {
-      return res.status(500).json({ error: "Unable to send verification email" });
-    }
-
     const url = `https://linkverse-5bom.onrender.com/auth/signup/${user.username}/verify-email/${tokenString}`;
     const subject = "Verify your email - Linkverse";
     const body = `
@@ -122,6 +117,10 @@ const sendVerifyEmail = async (req, res) => {
     const isEmailSent = await sendEmail(user.email, subject, body);
     console.log("Is Email sent:", isEmailSent);
     if (!isEmailSent) res.status(500).json({ error: "Failed to send verification email" });
+    const newToken = await Token.create({ userId: user._id, tokenString });
+    if (!newToken) {
+      return res.status(500).json({ error: "Unable to send verification email" });
+    }
     res.status(200).json({ message: "Email sent" });
   } catch (error) {
     console.log(error.message);
