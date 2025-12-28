@@ -14,8 +14,8 @@ const sendEmail = async (to, subject, body) => {
 
     await transporter.sendMail({
       from: process.env.EMAIL,
-      to: to,
-      subject: subject,
+      to,
+      subject,
       html: body,
     });
     console.log("Verification email has been sent");

@@ -5,13 +5,14 @@ import { useMutation } from "@tanstack/react-query";
 import { IoIosCloseCircle } from "react-icons/io";
 import baseUrl from "../utils/backendUrl";
 import toast from "react-hot-toast";
-import { UserContext } from "../contexts/UserContext";
+import { UserContext } from "../contexts/UserContext.jsx";
+import { AuthContext } from "../contexts/AuthContext.jsx";
 import { useEffect } from "react";
 import gsap from "gsap";
 
 export const CreatePost = memo(({ refetchProfileData, tab }) => {
   const { previewMedia, setPreviewMedia, postText, setPostText, postMedia, setPostIMedia } = useContext(UserContext);
-  const { authUser } = useContext();
+  const { authUser } = useContext(AuthContext);
 
   const handleChange = (e) => {
     const media = e.target.files[0];
