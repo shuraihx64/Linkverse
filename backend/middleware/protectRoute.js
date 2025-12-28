@@ -6,7 +6,6 @@ const protectRoute = async (req, res, next) => {
     const token = req.signedCookies.auth;
     if (!token) {
       return res.status(401).json({ error: "Unauthorized: no token provided" });
-      // return res.redirect("http://localhost:5173/auth/login");
     }
 
     const decodedToken = jwt.verify(token, process.env.JWT_SECRET);

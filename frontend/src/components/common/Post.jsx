@@ -99,7 +99,7 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
       {isPostImgClicked &&
         ReactDOM.createPortal(
           <div id="portalChild02" className="fixed z-10005 inset-0 bg-black/50 backdrop-blur-[10px] flex flex-col justify-center items-center p-5 w-screen h-screen" onClick={closeImgPreview}>
-            <div className={`skeleton rounded-xl lg:max-w-[60vw] max-md:w-[90vw] max-h-[90dvh] ${isPreviewImageLoaded ? "hidden opacity-0" : "block opacity-100"}`}></div>
+            <div className={`skeleton rounded-xl lg:w-[60vw] max-md:w-[90vw] h-[60dvh] ${isPreviewImageLoaded ? "hidden opacity-0" : "block opacity-100"}`} />
             <img onLoad={() => setIsPreviewImageLoaded(true)} src={imgPreview} alt="Post preview" className={`rounded-xl lg:max-w-[60vw] max-md:w-[90vw] max-h-[90dvh] ${isPreviewImageLoaded ? "block opacity-100" : "hidden opacity-0"}`} />
           </div>,
           document.getElementById("portal")
@@ -130,7 +130,7 @@ const Post = ({ postData: { _id: postId, userId, text, img, likes, comments, cre
           {text}
         </div>
       )}
-      {!isImageLoaded && <div className="skeleton max-md:h-50 w-full rounded-2xl"></div>}
+      {!isImageLoaded && <div className="skeleton max-md:h-50 w-full rounded-2xl" />}
       {img && (
         <div className="w-full flex justify-center">
           <img onLoad={() => setIsImageLoaded(true)} src={img} alt="post image" className={`rounded-2xl cursor-pointer transition-all duration-300 hover:scale-102 max-h-[40dvh] ${!isImageLoaded ? "hidden opacity-0" : "block opacity-100"}`} onClick={openImgPreview} />
@@ -268,6 +268,5 @@ const DeleteConfirm = memo(
         </button>
       </div>
     );
-  },
-  () => true
+  }
 );

@@ -1,0 +1,22 @@
+{
+  "name": "linkverse",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/dev2srh/Linkverse#readme",
+  "bugs": {
+    "url": "https://github.com/dev2srh/Linkverse/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dev2srh/Linkverse.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "config.js",
+  "scripts": {
+    "start": "npm run start --prefix backend",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "npm install --prefix backend && npm install --include=dev --prefix frontend && npm run build --prefix frontend"
+  }
+}

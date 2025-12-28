@@ -1,5 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
 import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
 import notificationRoutes from "./routes/notification.route.js";
@@ -24,17 +26,26 @@ cloudinary.config({
 });
 
 app.use(morgan("combined", { stream: logFile }));
-app.use(cors({ credentials: true, origin: "http://localhost:5173" }));
+app.use(cors({ credentials: true, origin: process.env.NODE_ENV === "production" ? true : "http://localhost:5173" }));
 app.use(express.json());
 app.use(cookieParser(process.env.COOKIE_SECRET));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/auth", authRoutes);
-app.use("/", upload.fields([{ name: "postMedia" }, { name: "profileImg" }, { name: "coverImg" }]), userRoutes);
+app.use("/user", upload.fields([{ name: "postMedia" }, { name: "profileImg" }, { name: "coverImg" }]), userRoutes);
 app.use("/notifications", notificationRoutes);
 
 // error handling middleware
 app.use(errorHandler);
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(path.join(__dirname, "../frontend/dist")));
+  app.use(/.*/, (req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
+  });
+}
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server is running on port ${PORT}`);

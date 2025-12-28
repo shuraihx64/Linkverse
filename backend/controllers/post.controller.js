@@ -64,7 +64,7 @@ const likeUnlikePost = async (req, res) => {
       } else {
         post.likes.push(_id);
         await post.save();
-        await Notification.create({ from: _id, to: post.userId, postId, type: "like" });
+        if (_id.toString() !== post.userId.toString()) await Notification.create({ from: _id, to: post.userId, postId, type: "like" });
         return res.status(200).json({ message: "Liked" });
       }
     }
@@ -104,7 +104,7 @@ const addComment = async (req, res) => {
     }
     post?.comments?.unshift({ userId: req.body?.userId, text: req.body?.commentText?.trim() });
     await post.save();
-    await Notification.create({ from: _id, to: post.userId, postId, type: "comment" });
+    if (_id.toString() !== post.userId.toString()) await Notification.create({ from: _id, to: post.userId, postId, type: "comment" });
     res.status(200).json({ message: "Commented" });
   } catch (error) {
     console.log(error.message);

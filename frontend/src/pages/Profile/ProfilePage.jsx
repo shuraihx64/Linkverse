@@ -46,7 +46,7 @@ const ProfilePage = () => {
 
   //----------Getting profile data-----------
   const getProfile = async () => {
-    let res = await fetch(`${backendUrl}/${authUser?.username}`, {
+    let res = await fetch(`${backendUrl}/user/${authUser?.username}`, {
       method: "GET",
       credentials: "include",
     });
@@ -107,7 +107,7 @@ const ProfilePage = () => {
     isSuccess: isProfileUpdated,
   } = useMutation({
     mutationFn: async (data) => {
-      const res = await fetch(`${backendUrl}/${userInfo?.username}/update-profile`, {
+      const res = await fetch(`${backendUrl}/user/${userInfo?.username}/update-profile`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -132,7 +132,7 @@ const ProfilePage = () => {
     isSuccess: isProfileImageUpdated,
   } = useMutation({
     mutationFn: async (data) => {
-      const res = await fetch(`${backendUrl}/${userInfo?.username}/update-profile`, {
+      const res = await fetch(`${backendUrl}/user/${userInfo?.username}/update-profile`, {
         method: "PATCH",
         credentials: "include",
         body: data,
@@ -165,16 +165,7 @@ const ProfilePage = () => {
   if (isFetching)
     return (
       <div className="flex justify-center items-center p-10 h-dvh">
-        <div className="flex max-md:w-full flex-col gap-4">
-          <div className="flex items-center gap-4">
-            <div className="skeleton h-16 w-16 shrink-0 rounded-full"></div>
-            <div className="flex flex-col gap-4">
-              <div className="skeleton h-4 w-20"></div>
-              <div className="skeleton h-4 w-28"></div>
-            </div>
-          </div>
-          <div className="skeleton h-100 w-full rounded-2xl"></div>
-        </div>
+        <span className="loading-dots"></span>
       </div>
     );
 

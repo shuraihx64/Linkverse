@@ -8,9 +8,11 @@ import toast from "react-hot-toast";
 import { UserContext } from "../contexts/UserContext";
 import { useEffect } from "react";
 import gsap from "gsap";
+import { AuthContext } from "../contexts/authContext";
 
 export const CreatePost = memo(({ refetchProfileData, tab }) => {
   const { previewMedia, setPreviewMedia, postText, setPostText, postMedia, setPostIMedia } = useContext(UserContext);
+  const { authUser } = useContext(AuthContext);
 
   const handleChange = (e) => {
     const media = e.target.files[0];
@@ -40,7 +42,7 @@ export const CreatePost = memo(({ refetchProfileData, tab }) => {
 
   const { mutateAsync: createPost, isPending } = useMutation({
     mutationFn: async (postData) => {
-      const res = await fetch(`${baseUrl}/${"srh"}/posts/create`, {
+      const res = await fetch(`${baseUrl}/user/${authUser?.username}/posts/create`, {
         method: "POST",
         credentials: "include",
         body: postData,
