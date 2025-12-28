@@ -17,8 +17,10 @@ const sendEmail = async (to, subject, body) => {
       html: body,
     });
     console.log("Verification email has been sent");
+    return true;
   } catch (error) {
     console.log("Error while sending email:", error.message);
+    return false;
   }
 };
 

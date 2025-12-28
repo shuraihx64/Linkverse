@@ -7,12 +7,12 @@ import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/images/logo.png";
 import { useContext, useRef, useState, useEffect } from "react";
 import { AuthContext } from "../../contexts/AuthContext.jsx";
-import { UserContext } from "../../contexts/UserContext";
+import { UserContext } from "../../contexts/UserContext.jsx";
 import gsap from "gsap";
-import { isInvalidEmail, isInvalidUsername, isInvalidPassword } from "../../utils/validator";
+import { isInvalidEmail, isInvalidUsername, isInvalidPassword } from "../../utils/validator.js";
 import { GoAlertFill } from "react-icons/go";
 import { IoEye, IoEyeOff } from "react-icons/io5";
-import backendUrl from "../../utils/backendUrl";
+import backendUrl from "../../utils/backendUrl.js";
 
 const SignupPage = () => {
   const parentDiv = useRef();

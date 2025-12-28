@@ -1,20 +1,18 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 import { RiLockPasswordFill } from "react-icons/ri";
-import { MdEmail } from "react-icons/md";
 import { FaUser } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/images/logo.png";
 import { useContext, useRef, useState } from "react";
 import { AuthContext } from "../../contexts/AuthContext.jsx";
 import { useEffect } from "react";
-import { UserContext } from "../../contexts/UserContext";
+import { UserContext } from "../../contexts/UserContext.jsx";
 import gsap from "gsap";
-import backendUrl from "../../utils/backendUrl";
+import backendUrl from "../../utils/backendUrl.js";
 import { IoEye, IoEyeOff } from "react-icons/io5";
 
 const LoginPage = () => {
-  const parentDiv = useRef();
   const [loginInfo, setLoginInfo] = useState({ username: null, password: null });
   const { isOnline } = useContext(UserContext);
   const navigate = useNavigate();
@@ -30,14 +28,15 @@ const LoginPage = () => {
         body: JSON.stringify(userData),
         credentials: "include",
       });
-      if (!res.ok) throw new Error((await res.json())?.error);
-      return await res.json();
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error);
+      return await json.message;
     },
     onSuccess: (data) => {
       authDispatch({ type: "login", payload: data });
       navigate("/", { replace: true, state: { from: "LoginPage" } });
     },
-    onError: (error) => toast.error(error.message, { style: { maxWidth: "600px" } }),
+    onError: (error) => toast.error(error.message),
   });
 
   // useEffect(() => {
@@ -48,7 +47,7 @@ const LoginPage = () => {
   // }, [authUser]);
 
   useEffect(() => {
-    gsap.from(parentDiv.current, {
+    gsap.from("#loginPage", {
       duration: 1,
       opacity: 0,
       scale: 0.98,
@@ -70,7 +69,7 @@ const LoginPage = () => {
   const handleChange = (e) => setLoginInfo((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   return (
-    <div className="w-full h-dvh flex justify-center items-center text-2xl" ref={parentDiv}>
+    <div className="w-full h-dvh flex justify-center items-center text-2xl" id="loginPage">
       <form onSubmit={handleSubmit} className="flex flex-col justify-center items-center gap-y-5 max-w-[350px]" noValidate>
         <img src={logo} alt="Logo" className="w-[150px]" />
         <h1 className="text-5xl my-5">Linkverse</h1>

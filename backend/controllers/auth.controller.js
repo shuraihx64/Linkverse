@@ -96,7 +96,6 @@ const getMe = async (req, res) => {
 const sendVerifyEmail = async (req, res) => {
   try {
     console.log(req.body.email);
-
     if (!emailRegex.test(req.body.email)) {
       return res.status(500).json("Internal server error");
     }
@@ -120,8 +119,9 @@ const sendVerifyEmail = async (req, res) => {
       <h5>Please click the button below to verify your email.</h5>
       <a href=${url}><button>Verify email</button></a>
     `;
-    sendEmail(user.email, subject, body);
-    res.status(200).json({ message: "email sent" });
+    const isEmailSent = sendEmail(user.email, subject, body);
+    if (!isEmailSent) res.status(500).json({ error: "Failed to send verification email" });
+    res.status(200).json({ message: "Email sent" });
   } catch (error) {
     console.log(error.message);
     res.status(500).json({ error: "Internal server error" });

@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState, useEffect, useContext } from "react";
+import { useEffect, useContext } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../contexts/AuthContext.jsx";
@@ -9,10 +9,13 @@ const VerifyEmailPage = () => {
   const { authUser } = useContext(AuthContext);
   const { state } = useLocation();
   const navigate = useNavigate();
-  const [isEmailSent, setIsEmailSent] = useState(false);
 
   //requesting verification link
-  const { mutate, isLoading } = useMutation({
+  const {
+    mutate: sendMail,
+    isPending,
+    isSuccess: isEmailSent,
+  } = useMutation({
     mutationFn: async (userData) => {
       try {
         const res = await fetch(`${backendUrl}/auth/signup/send-verify-email`, {
@@ -21,22 +24,23 @@ const VerifyEmailPage = () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(userData),
         });
-
-        if (!res.ok) throw new Error((await res.json()).error);
-        return await res.json();
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error);
+        return await json.message;
       } catch (error) {
         throw error;
       }
     },
     onSuccess: () => {
-      toast.success("verification link has been sent");
-      setIsEmailSent(true);
+      toast.success("Verification email has been sent");
     },
-    onError: (error) => toast.error(error?.message, { style: { maxWidth: 600 } }),
+    onError: () => {
+      toast.error("Failed to send. Please retry");
+    },
   });
 
   // verifying verification link
-  const { data, error, isError, isSuccess, refetch } = useQuery({
+  const { data } = useQuery({
     queryKey: ["token-verification", authUser?.userId],
     queryFn: async () => {
       const res = await fetch(`${backendUrl}/auth/signup/verify/${authUser?.userId}`, {
@@ -59,7 +63,6 @@ const VerifyEmailPage = () => {
   });
 
   useEffect(() => {
-    console.log(data);
     if (data?.verified) navigate("/");
   }, [data]);
 
@@ -81,18 +84,11 @@ const VerifyEmailPage = () => {
     </div>
   ) : (
     <div className="flex flex-col h-dvh text-center items-center justify-center mx-7">
-      <p className="text-6xl mb-5">Hello, {authUser?.username || "User"}</p>
+      <p className="text-6xl mb-5">Hey, {authUser?.username || "User"}</p>
       <p className="text-2xl mb-10">Welcome to Linkverse</p>
       <p className="text-lg leading-10">Click the button below to send a verification link to {authUser?.email || "your email"}</p>
-      <button className="btn btn-primary mt-5 text-lg px-6 py-5.5 font-normal" disabled={isLoading} onClick={() => mutate({ email: authUser?.email || "" })}>
-        {isLoading ? (
-          <>
-            <span className="loading loading-spinner loading-md"></span>
-            "Sending"
-          </>
-        ) : (
-          "Send verification link"
-        )}
+      <button className="btn btn-primary mt-5 text-lg px-6 py-5.5 font-normal" disabled={isLoading} onClick={() => sendMail({ email: authUser?.email || "" })}>
+        {isPending ? <span className="loading loading-dots loading-lg"></span> : "Send verification link"}
       </button>
     </div>
   );

@@ -1,6 +1,6 @@
-import LoginPage from "../pages/auth/LoginPage.jsx";
-import SignupPage from "../pages/auth/SignupPage.jsx";
-import VerifyEmailPage from "../pages/auth/VerifyEmailPage.jsx";
+import LoginPage from "../pages/Auth/LoginPage.jsx";
+import SignupPage from "../pages/Auth/SignupPage.jsx";
+import VerifyEmailPage from "../pages/Auth/VerifyEmailPage.jsx";
 import NotificationsPage from "../pages/Notifications/NotificationsPage.jsx";
 import ProfilePage from "../pages/Profile/ProfilePage.jsx";
 import { createBrowserRouter, redirect, RouterProvider } from "react-router-dom";

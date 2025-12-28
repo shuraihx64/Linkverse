@@ -28,6 +28,7 @@ const NotificationsPage = () => {
       if (!res.ok) throw new Error(json.error);
       return json;
     },
+    refetchOnWindowFocus: false,
   });
 
   const { mutate: deleteNotification, isSuccess: isNotiDeleted } = useMutation({
