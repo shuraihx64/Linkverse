@@ -116,7 +116,7 @@ const sendVerifyEmail = async (req, res) => {
     `;
     const isEmailSent = await sendEmail(user.email, subject, body);
     console.log("Is Email sent:", isEmailSent);
-    if (!isEmailSent) res.status(500).json({ error: "Failed to send verification email" });
+    if (!isEmailSent) return res.status(500).json({ error: "Failed to send verification email" });
     const newToken = await Token.create({ userId: user._id, tokenString });
     if (!newToken) {
       return res.status(500).json({ error: "Unable to send verification email" });
