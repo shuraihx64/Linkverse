@@ -87,7 +87,7 @@ const VerifyEmailPage = () => {
       <p className="text-6xl mb-5">Hey, {authUser?.username || "User"}</p>
       <p className="text-2xl mb-10">Welcome to Linkverse</p>
       <p className="text-lg leading-10">Click the button below to send a verification link to {authUser?.email || "your email"}</p>
-      <button className="btn btn-primary mt-5 text-lg px-6 py-5.5 font-normal" disabled={isLoading} onClick={() => sendMail({ email: authUser?.email || "" })}>
+      <button className="btn btn-primary mt-5 text-lg px-6 py-5.5 font-normal" disabled={isPending} onClick={() => sendMail({ email: authUser?.email || "" })}>
         {isPending ? <span className="loading loading-dots loading-lg"></span> : "Send verification link"}
       </button>
     </div>
