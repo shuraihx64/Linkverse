@@ -120,6 +120,7 @@ const sendVerifyEmail = async (req, res) => {
       <a href=${url}><button>Verify email</button></a>
     `;
     const isEmailSent = sendEmail(user.email, subject, body);
+    console.log("Is Email sent:", isEmailSent);
     if (!isEmailSent) res.status(500).json({ error: "Failed to send verification email" });
     res.status(200).json({ message: "Email sent" });
   } catch (error) {
