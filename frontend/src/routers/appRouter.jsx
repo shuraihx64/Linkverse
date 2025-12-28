@@ -8,7 +8,7 @@ import ClientErrorPage from "../pages/ErrorPages/ClientErrorPage.jsx";
 import HomePage from "../pages/Home/HomePage.jsx";
 import backendUrl from "../utils/backendUrl.js";
 import { useContext } from "react";
-import { AuthContext } from "../contexts/authContext.jsx";
+import { AuthContext } from "../contexts/AuthContext.jsx";
 import { UserContext } from "../contexts/UserContext.jsx";
 
 const AppRouter = () => {
