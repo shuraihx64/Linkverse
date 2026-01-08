@@ -24,7 +24,7 @@ const followOrUnfollow = async (username) => {
 };
 
 const deleteUserPost = async (postId, username) => {
-  const res = await fetch(`${backendUrl}/${username}/posts/delete/${postId}`, {
+  const res = await fetch(`${backendUrl}/user/${username}/posts/delete/${postId}`, {
     method: "DELETE",
     credentials: "include",
   });
